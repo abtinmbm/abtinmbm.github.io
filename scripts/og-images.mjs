@@ -11,6 +11,7 @@ const pages = {
   andon: '/projects/andon/',
   'image-stitcher': '/projects/image-stitcher/',
   lloyd: '/projects/lloyd/',
+  'survey-executive': '/projects/survey-executive/',
   'dose-coach': '/projects/dose-coach/',
   about: '/about/',
   resume: '/resume/',

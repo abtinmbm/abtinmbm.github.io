@@ -1,0 +1,313 @@
+---
+// The recorded simulated survey (PR #283): the field from above, the side panel, and the mission
+// timeline under it. The finished survey is drawn on the server, so it reads with no JavaScript
+// and with reduced motion. Playback loads the run only when the figure comes into view.
+// `compact` is the Projects window: the map and a Replay button only.
+import run from '../data/survey-run.json';
+import timeline from '../data/survey-timeline.json';
+import { DRONES, dn, mapViewBox, runEnd, frameAt, hatch, staticMarkup, underMarkup, overMarkup, coverPath, type SurveyRun } from '../lib/survey';
+import { survey } from '../data/metrics';
+
+interface Props { captionId?: string; compact?: boolean; uid?: string }
+const { captionId, compact = false, uid = 'sv' } = Astro.props;
+const r = run as unknown as SurveyRun;
+const end = runEnd(r);
+const last = frameAt(r, end);
+const st = staticMarkup(r);
+const W = 300, H = 64;
+const cover = coverPath(r, W, H);
+const [cx, cy] = cover.at(end, last.covered);
+const fmtPct = (c: number) => `${c.toFixed(1)}%`;
+
+const states = ['PLANNING', 'SURVEYING', 'RESHOOTING', 'COMPLETE'];
+const label = (s: string) => s[0] + s.slice(1).toLowerCase();
+const stateEv = r.events.filter((e) => e.kind === 'state');
+const evT = (k: string, s?: string) => r.events.find((e) => e.kind === k && (!s || e.state === s))!.t;
+const log = [
+  { t: evT('state', 'SURVEYING'), text: `Surveying: ${survey.drones} drones split the field into ${survey.missions} points.` },
+  { t: evT('killed'), text: 'Drone 2 is shut off.' },
+  { t: evT('dropped'), text: `No reports for 1 s, so drone 2 is dropped. Drones 1 and 3 take over its last ${survey.handedOver} points.` },
+  { t: evT('state', 'RESHOOTING'), text: `All ${survey.rejectedPhotos} of drone 1’s photos were rejected, leaving a gap. Reshoot round: ${survey.reshootMissions} points.` },
+  { t: evT('state', 'COMPLETE'), text: 'Complete: 100% covered.' },
+];
+const activity: Record<string, string> = { FLYING: 'Flying', IDLE: 'Idle', DROPPED: 'Dropped' };
+
+// Timeline: one block per mission, coloured by whose route it was planned for.
+type Block = { task: string; round: number; planned_for: string; start: number; end: number; rejected: boolean };
+const tl = timeline as unknown as { end: number; events: typeof r.events; drones: Record<string, Block[]> };
+const pc = (t: number) => `${((t / tl.end) * 100).toFixed(3)}%`;
+const killed = tl.events.find((e) => e.kind === 'killed')!.t;
+const dropped = tl.events.find((e) => e.kind === 'dropped')!.t;
+const bands = stateEv.map((e, i) => ({ s: e.state!, a: e.t, b: stateEv[i + 1]?.t ?? tl.end }));
+const aria = 'A top-down map of the simulated field. Three drones split it into routes. Drone 2 is shut off and the others finish its route. All of drone 1’s first-round photos are rejected, leaving a gap down the east side; a reshoot pass fills it, and the field ends 100% covered.';
+---
+<figure class:list={['sv', { 'sv-compact': compact }]} data-survey data-uid={uid} aria-describedby={captionId}>
+  <div class="sv-stage">
+    <div class="sv-mapbox sunken">
+      <svg class="sv-map" viewBox={mapViewBox} role="img" aria-label={aria}>
+        <defs set:html={`${hatch(uid)}<clipPath id="${uid}-clip">${st.field}</clipPath>`} />
+        <g class="sv-under" clip-path={`url(#${uid}-clip)`} set:html={underMarkup(r, end, uid)} />
+        <g set:html={st.field + st.routes} />
+        <g class="sv-over" set:html={overMarkup(r, end)} />
+      </svg>
+    </div>
+    {compact ? (
+      <div class="sv-bar">
+        <button type="button" class="btn sm sv-play" hidden>Replay</button>
+        <span class="sv-state-sm num">{label(stateEv.at(-1)!.state!)} · <span class="sv-pct">{fmtPct(last.covered)}</span> covered</span>
+      </div>
+    ) : (
+      <div class="sv-side">
+        <ol class="sv-states" aria-label="Survey state">
+          {states.map((s) => <li data-s={s} aria-current={s === 'COMPLETE' ? 'step' : undefined}>{label(s)}</li>)}
+        </ol>
+        <div class="sv-reads">
+          <p class="sv-read"><b class="sv-pct num">{fmtPct(last.covered)}</b><span>covered</span></p>
+          <p class="sv-read"><b class="num"><span class="sv-done">{last.done}</span> / <span class="sv-total">{last.total}</span></b><span>missions done</span></p>
+        </div>
+        <svg class="sv-chart" viewBox={`-2 -4 ${W + 4} ${H + 8}`} aria-hidden="true">
+          <line class="sv-axis" x1="0" x2={W} y1={H} y2={H} />
+          <path class="sv-cline" d={cover.d} />
+          <circle class="sv-cdot" cx={cx} cy={cy} r="3.5" />
+        </svg>
+        <p class="small dim sv-clabel">Share of the field covered by photos that count, over the survey.</p>
+        <ul class="sv-drones" aria-label="Drones">
+          {DRONES.map((id, i) => <li class={dn(id)}><i class="sw"></i>Drone {i + 1}<span class="sv-act" data-d={id}>{activity[last.drones[id].activity]}</span></li>)}
+        </ul>
+        <ol class="sv-log">
+          {log.map((l) => <li data-t={l.t} class="on">{l.text}</li>)}
+        </ol>
+        <button type="button" class="btn sm sv-play" hidden>Replay the survey</button>
+      </div>
+    )}
+  </div>
+
+  {!compact && (<>
+    <div class="tl" aria-label="Mission timeline: one block per point flown, by drone, from start to finish." role="img">
+      <div class="tl-grid">
+        <span class="tl-name"></span>
+        <div class="tl-states" aria-hidden="true">
+          {bands.map((b) => <span class:list={['tl-band', b.s.toLowerCase()]} style={`left:${pc(b.a)};width:${pc(b.b - b.a)}`}>{(b.s === 'SURVEYING' || b.s === 'RESHOOTING') && label(b.s)}</span>)}
+        </div>
+        {DRONES.map((id, i) => (
+          <>
+            <span class="tl-name">Drone {i + 1}</span>
+            <div class="tl-track">
+              {tl.drones[id].flatMap((b) => {
+                const cls = ['tl-b', dn(b.planned_for), { rej: b.rejected, re: b.round > 0 }];
+                if (id === 'drone-02' && b.end > killed && b.start < killed) {
+                  return [
+                    <i class:list={cls} style={`left:${pc(b.start)};width:${pc(killed - b.start)}`}></i>,
+                    <i class="tl-b d2 held" style={`left:${pc(killed)};width:${pc(b.end - killed)}`}></i>,
+                  ];
+                }
+                return [<i class:list={cls} style={`left:${pc(b.start)};width:${pc(b.end - b.start)}`}></i>];
+              })}
+              {id === 'drone-02' && (
+                <>
+                  <i class="tl-mark" style={`left:${pc(killed)}`}></i>
+                  <i class="tl-mark" style={`left:${pc(dropped)}`}></i>
+                  <span class="tl-note" style={`left:calc(${pc(dropped)} + 8px)`}>Shut off, then no reports for 1&nbsp;s → dropped, its route handed on</span>
+                </>
+              )}
+            </div>
+          </>
+        ))}
+        <span class="tl-name"></span>
+        <div class="tl-axis"><span>Start</span><span>Complete</span></div>
+      </div>
+      <div class="tl-head" aria-hidden="true" hidden><i class="tl-future"></i><i class="tl-line"></i></div>
+    </div>
+    <p class="tl-foot small">Drone 2: shut off at the first line, then no reports for 1&nbsp;s → dropped at the second, its route handed on.</p>
+  </>)}
+
+  {!compact && (
+    <ul class="sv-legend small" aria-label="Key">
+      <li><i class="sw d1"></i>Drone 1’s route</li>
+      <li><i class="sw d2"></i>Drone 2’s route</li>
+      <li><i class="sw d3"></i>Drone 3’s route</li>
+      <li><i class="sw x"></i>Photo rejected</li>
+      <li><i class="sw gap"></i>Gap, then the reshoot</li>
+    </ul>
+  )}
+  <slot />
+</figure>
+
+<style is:global>
+  .sv { margin: 0; --d1: var(--fg); --d2: var(--accent); --d3: var(--fg); }
+  .sv-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .sv-mapbox { padding: 10px; background: var(--well); }
+  .sv-map { display: block; width: 100%; height: auto; max-height: 78vh; margin-inline: auto; overflow: visible; }
+  .sv-field { fill: none; stroke: var(--fg); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .sv-cov { fill: var(--c2); }
+  .sv-gap { stroke: none; }
+  .hatch-l { stroke: var(--fg); stroke-width: 0.5; stroke-opacity: 0.55; }
+  .sv-gapline { fill: none; stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+  .sv-route { fill: none; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-opacity: 0.6; }
+  .sv-route.d1 { stroke: var(--d1); }
+  .sv-route.d2 { stroke: var(--d2); stroke-opacity: 0.9; }
+  .sv-route.d3 { stroke: var(--d3); stroke-dasharray: 3 2.5; }
+  .sv-route.sv-re { stroke-opacity: 0.9; }
+  .sv-p { stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .sv-p.d1 { fill: var(--d1); stroke: var(--d1); }
+  .sv-p.d2 { fill: var(--d2); stroke: var(--d2); }
+  .sv-p.d3 { fill: var(--well); stroke: var(--d3); stroke-width: 1.3; }
+  .sv-x { stroke: var(--mute); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .sv-flash { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .sv-flash.d1, .sv-flash.d3 { stroke: var(--fg); }
+  .sv-flash.d2 { stroke: var(--accent); }
+  .sv-flash.rej { stroke: var(--mute); stroke-dasharray: 2 2; }
+  .sv-drone { stroke: var(--well); stroke-width: 2; vector-effect: non-scaling-stroke; paint-order: stroke; }
+  .sv-drone.d1 { fill: var(--d1); }
+  .sv-drone.d2 { fill: var(--d2); }
+  .sv-drone.d3 { fill: var(--well); stroke: var(--d3); stroke-width: 2.2; }
+  .sv-drone.dropped { fill: var(--viz); stroke: var(--well); }
+
+  .sv-side { display: grid; gap: var(--s4); align-content: start; }
+  .sv-states { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sv-states li { font: 400 13px/1 var(--mono); padding: 7px 9px; color: var(--mute); box-shadow: inset 0 0 0 1px var(--rule); }
+  .sv-states li[aria-current] { background: var(--fg); color: var(--panel); box-shadow: none; }
+  .sv-reads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sv-read { display: grid; gap: 4px; padding: 12px 14px; background: var(--well); box-shadow: var(--bevel-in); margin: 0; }
+  .sv-read b { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--mono); color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .sv-read > span { color: var(--mute); font-size: 14px; }
+  .sv-chart { width: 100%; height: auto; overflow: visible; }
+  .sv-axis { stroke: var(--rule); }
+  .sv-cline { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; }
+  .sv-cdot { fill: var(--fg); }
+  .sv-clabel { margin: -6px 0 0; }
+  .sv-drones { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 400 14px var(--mono); }
+  .sv-drones li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; }
+  .sv-act { color: var(--mute); }
+  .sv-log { margin: 0; padding-left: 2em; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
+  .sv-log li { color: var(--rule); }
+  .sv-log li.on { color: var(--fg); }
+  .sv-log li::marker { font-family: var(--mono); color: var(--mute); font-size: 13px; }
+
+  .sw { display: inline-block; width: 12px; height: 12px; flex: none; }
+  .sw.d1, .d1 > .sw { background: var(--d1); border-radius: 50%; }
+  .sw.d2, .d2 > .sw { background: var(--d2); border-radius: 50%; }
+  .sw.d3, .d3 > .sw { background: var(--well); box-shadow: inset 0 0 0 2px var(--d3); border-radius: 50%; }
+  .sw.x { background: linear-gradient(45deg, transparent 43%, var(--mute) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--mute) 43% 57%, transparent 57%); }
+  .sw.gap { background: repeating-linear-gradient(45deg, var(--fg) 0 1px, var(--well) 1px 4px); box-shadow: inset 0 0 0 1px var(--fg); }
+
+  .sv-play[hidden] { display: none; }
+  .sv-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; min-height: 31px; }
+  .sv-state-sm { font: 400 13px var(--mono); color: var(--mute); }
+  .sv-compact .sv-stage { display: block; }
+  .sv-compact .sv-mapbox { padding: 0; }
+  .sv-compact .sv-map { height: var(--warg-media-height, auto); max-height: none; width: 100%; }
+
+  /* timeline */
+  .tl { position: relative; margin-top: var(--s5); }
+  .tl-grid { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); row-gap: 6px; align-items: center; }
+  .tl-name { font: 400 13px var(--mono); color: var(--mute); }
+  .tl-states, .tl-track, .tl-axis { position: relative; }
+  .tl-states { height: 24px; }
+  .tl-band { position: absolute; top: 0; bottom: 0; font: 400 12px/24px var(--mono); padding-left: 6px; white-space: nowrap; overflow: hidden; color: var(--mute); border-left: 1px solid var(--fg); }
+  .tl-band.complete { background: var(--fg); }
+  .tl-track { height: 26px; background: var(--well); box-shadow: var(--bevel-in); }
+  .tl-b { position: absolute; top: 4px; bottom: 4px; box-shadow: inset 0 0 0 1px var(--well); }
+  .tl-b.d1 { background: var(--d1); }
+  .tl-b.d2 { background: var(--d2); }
+  .tl-b.d3 { background: var(--well); box-shadow: inset 0 0 0 1.5px var(--d3), inset 0 0 0 2px var(--well); }
+  .tl-b.held { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, var(--well)) 0 2px, var(--well) 2px 5px); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tl-b.rej { background: var(--d1) linear-gradient(to top right, transparent 46%, var(--panel) 46% 58%, transparent 58%); }
+  .tl-b.re { background: repeating-linear-gradient(45deg, var(--fg) 0 1px, var(--well) 1px 4px); box-shadow: inset 0 0 0 1px var(--fg); }
+  .tl-mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px solid var(--fg); }
+  .tl-note { position: absolute; top: 50%; transform: translateY(-50%); right: 4px; font-size: 13px; line-height: 1.2; color: var(--fg); }
+  .tl-foot { display: none; margin: var(--s2) 0 0; color: var(--mute); }
+  .tl-axis { display: flex; justify-content: space-between; font: 400 12px var(--mono); color: var(--mute); }
+  .tl-head { position: absolute; top: 0; bottom: 20px; left: 5.2em; right: 0; pointer-events: none; }
+  .tl-head[hidden] { display: none; }
+  .tl-future { position: absolute; top: 0; bottom: 0; right: 0; background: var(--panel); opacity: 0.72; }
+  .tl-line { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--accent); }
+
+  .sv-legend { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--mute); }
+  .sv-legend li { display: inline-flex; align-items: center; gap: 8px; }
+  .sv figcaption { margin-top: var(--s4); }
+
+  @media (max-width: 760px) {
+    .sv-stage { grid-template-columns: 1fr; gap: var(--s4); }
+    .sv-map { max-height: none; }
+    .tl-grid { grid-template-columns: 4.4em minmax(0, 1fr); }
+    .tl-head { left: 4.4em; }
+    .tl-track { height: 34px; }
+    .tl-note { display: none; }
+    .tl-foot { display: block; }
+  }
+</style>
+
+<script>
+  import runUrl from '../data/survey-run.json?url';
+  import { underMarkup, overMarkup, frameAt, runEnd, coverPath, type SurveyRun } from '../lib/survey';
+
+  // Plays once when it first comes into view, if motion is allowed, three times slower than the
+  // recording. The Replay button runs it again. Without this script the finished survey shows.
+  const SLOW = 3;
+  const word: Record<string, string> = { FLYING: 'Flying', IDLE: 'Idle', DROPPED: 'Dropped' };
+  let data: Promise<SurveyRun> | null = null;
+  const load = () => (data ??= fetch(runUrl).then((x) => x.json()));
+
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    for (const fig of document.querySelectorAll<HTMLElement>('[data-survey]')) {
+      const uid = fig.dataset.uid!;
+      const under = fig.querySelector('.sv-under')!;
+      const over = fig.querySelector('.sv-over')!;
+      const btns = fig.querySelectorAll<HTMLButtonElement>('.sv-play');
+      const q = <T extends Element>(s: string) => [...fig.querySelectorAll<T>(s)];
+      const states = q<HTMLElement>('.sv-states li');
+      const pct = q<HTMLElement>('.sv-pct');
+      const done = fig.querySelector('.sv-done'), total = fig.querySelector('.sv-total');
+      const acts = q<HTMLElement>('.sv-act');
+      const logs = q<HTMLElement>('.sv-log li');
+      const dot = fig.querySelector('.sv-cdot');
+      const small = fig.querySelector('.sv-state-sm');
+      const head = fig.querySelector<HTMLElement>('.tl-head');
+      const future = fig.querySelector<HTMLElement>('.tl-future'), line = fig.querySelector<HTMLElement>('.tl-line');
+      let raf = 0;
+
+      const stateAt = (r: SurveyRun, t: number) => {
+        let s = 'PLANNING';
+        for (const e of r.events) if (e.kind === 'state' && e.t <= t) s = e.state!;
+        return s;
+      };
+      const show = (r: SurveyRun, t: number, at: ReturnType<typeof coverPath>['at']) => {
+        under.innerHTML = underMarkup(r, t, uid);
+        over.innerHTML = overMarkup(r, t);
+        const f = frameAt(r, t);
+        const s = stateAt(r, t);
+        for (const li of states) li.toggleAttribute('aria-current', li.dataset.s === s);
+        for (const p of pct) p.textContent = `${f.covered.toFixed(1)}%`;
+        if (done) done.textContent = String(f.done);
+        if (total) total.textContent = String(f.total);
+        for (const a of acts) a.textContent = word[f.drones[a.dataset.d!].activity];
+        for (const li of logs) li.classList.toggle('on', Number(li.dataset.t) <= t);
+        if (dot) { const [x, y] = at(f.t, f.covered); dot.setAttribute('cx', String(x)); dot.setAttribute('cy', String(y)); }
+        if (small) small.innerHTML = `${s[0]}${s.slice(1).toLowerCase()} · <span class="sv-pct">${f.covered.toFixed(1)}%</span> covered`;
+        if (head && future && line) {
+          const x = `${(t / runEnd(r)) * 100}%`;
+          line.style.left = x; future.style.left = x;
+        }
+      };
+      const play = async () => {
+        const r = await load();
+        const end = runEnd(r);
+        const { at } = coverPath(r, 300, 64);
+        cancelAnimationFrame(raf);
+        if (head) head.hidden = false;
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(end, (now - t0) / 1000 / SLOW);
+          show(r, t, at);
+          if (t < end) raf = requestAnimationFrame(tick);
+          else if (head) head.hidden = true;
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      for (const b of btns) { b.hidden = false; b.addEventListener('click', play); }
+      const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.5 });
+      io.observe(fig);
+    }
+  }
+</script>

@@ -4,6 +4,7 @@ import Win from '../components/Win.astro';
 import AndonReplay from '../components/AndonReplay.astro';
 import HomeStages from '../components/HomeStages.astro';
 import HomeLloyd from '../components/HomeLloyd.astro';
+import SurveyReplay from '../components/SurveyReplay.astro';
 import { featured } from '../data/projects';
 
 const stories = {
@@ -19,6 +20,10 @@ const stories = {
     question: 'How do drones spread out evenly?',
     action: 'Run the simulation again to see each drone move toward the center of its own region as the regions update around it.',
   },
+  'survey-executive': {
+    question: 'How do you know the whole field was photographed?',
+    action: 'Replay the simulated survey. One drone is shut off and the others finish its route, then a reshoot pass fills the gap left by rejected photos.',
+  },
   'dose-coach': {
     question: 'Can a wrist sensor coach a curl?',
     action: 'Play the hardware demo. Watch the screen ask for a higher curl when the movement is short and flag a rep that’s too fast.',
@@ -29,7 +34,7 @@ const slides = featured().flatMap((p) => {
   return story ? [{ ...p, ...story }] : [];
 });
 ---
-<Base title="Project demo tour | Abtin Aryanpour" description="Explore working demos of Andon, Image Stitcher, Lloyd’s algorithm and Dose Coach at your own pace." current="projects">
+<Base title="Project demo tour | Abtin Aryanpour" description="Explore working demos of Andon, Lloyd’s algorithm, the Survey Executive, Image Stitcher and Dose Coach at your own pace." current="projects">
   <Win title="Project demo tour" name="Demo tour" class="tour" labelledby="tour-title">
     <div class="tour-body" data-tour>
       <header class="tour-head">
@@ -61,6 +66,7 @@ const slides = featured().flatMap((p) => {
             </AndonReplay>}
             {p.slug === 'image-stitcher' && <HomeStages />}
             {p.slug === 'lloyd' && <HomeLloyd />}
+            {p.slug === 'survey-executive' && <SurveyReplay compact uid="svt" />}
             {p.slug === 'dose-coach' && <figure class="dose-demo">
               <video class="sunken" controls playsinline muted preload="none" poster="/video/dose-coaching.jpg" width="720" height="1072" aria-label="Dose Coach giving feedback on short and fast curls, no sound">
                 <source src="/video/dose-coaching.mp4" type="video/mp4" />

@@ -223,6 +223,53 @@ export const lloyd = {
   fuzzStarts: '600',
 };
 
+export const survey = {
+  // All simulated. Survey executive, UWARG/autonomy-monorepo PR #283 (issue #278), head 13278ff, in review.
+  // Source: docs/02_PROJECTS.md "Survey Executive", from the 2026-11-28 handoff. The first six come from a private
+  // script that reruns the three end-to-end scenarios (figures-output-2026-11-28.txt); counts identical on two runs.
+  // End-to-end tests, tests/integration/test_survey_executive.py on 13278ff.
+  drones: '3',
+  // Nominal e2e run: 48/48 missions, 0 reshoot rounds, 100% covered.
+  missions: '48',
+  // E2e run with drone-02 killed after 3 of its missions: 9 taken over by the other two, 48/48, 100% covered.
+  handedOver: '9',
+  // E2e run where every first-round photo from drone-01 is rejected: 24 rejected, 1 reshoot round of 12 missions,
+  // 60/60, 100% covered.
+  rejectedPhotos: '24',
+  reshootMissions: '12',
+  // Nominal, drone killed, photos rejected: all end COMPLETE and 100% covered.
+  scenarios: '3 of 3',
+  // 226 unit + 12 integration tests for #278 at 13278ff.
+  tests: '238',
+  // A photo pitched 60° at the planned 28.56 m claims 228.7× the ground of a level photo (272,043 m² vs 1,190 m²),
+  // far edge 654 m away; the GSD cut keeps 410 m² of it.
+  tiltRatio: '228.7×',
+  tiltFarEdge: '654 m',
+  // Random-outage test over 20 fixed seeds (4 drones × 8 points): 191 dropouts, every point flown exactly once.
+  dropouts: '191',
+  // Bugs found by cross-checking two independent code reviews, fixed before merge, each with a test that failed first.
+  reviewBugs: '10',
+  // Test setup (handoff section 3): field about 81 m by 111 m near Waterloo, 4000x3000 px camera, 70°x55° field of
+  // view, 1 cm per pixel target. The GSD limit is 1.5× the target. Planned altitude 28.56 m. Simulated drones fly
+  // at 100 m/s in the recorded run.
+  field: '81 m × 111 m',
+  camera: '4000 × 3000',
+  fov: '70° × 55°',
+  targetGsd: '1 cm',
+  limitGsd: '1.5 cm',
+  altitude: '28.56 m',
+  simSpeed: '100 m/s',
+  // Handoff tilt table (simulated, 28.56 m, GSD limit 1.5 cm per pixel), from the real footprint code.
+  tilt: [
+    { pitch: 0, full: '1,190 m²', x: '1.0×', far: '15 m', kept: '1,190 m²' },
+    { pitch: 10, full: '1,267 m²', x: '1.1×', far: '22 m', kept: '1,267 m²' },
+    { pitch: 20, full: '1,542 m²', x: '1.3×', far: '31 m', kept: '1,542 m²' },
+    { pitch: 30, full: '2,213 m²', x: '1.9×', far: '45 m', kept: '1,073 m²' },
+    { pitch: 45, full: '6,331 m²', x: '5.3×', far: '91 m', kept: '697 m²' },
+    { pitch: 60, full: '272,043 m²', x: '228.7×', far: '654 m', kept: '410 m²' },
+  ],
+};
+
 export const awards = {
   // CNLC (Canadian National Leadership Conference) is the competition. FBLA Canada ran it in 2024;
   // in 2025 it was run by FBLC (Future Business Leaders of Canada), which branched off FBLA. Abtin, 2026-11-06.

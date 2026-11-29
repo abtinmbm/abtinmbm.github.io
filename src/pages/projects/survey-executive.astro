@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import SurveyReplay from '../../components/SurveyReplay.astro';
+import SurveyTilt from '../../components/SurveyTilt.astro';
+import { survey } from '../../data/metrics';
+import { projects } from '../../data/projects';
+import '../../styles/project.css';
+
+const p = projects.find((x) => x.slug === 'survey-executive')!;
+---
+<Base
+  title="Survey executive: running a multi-drone mapping survey | Abtin Aryanpour"
+  description="A Python mission executive that runs a whole multi-drone mapping survey and makes sure the area is really covered, for the Waterloo Aerial Robotics Group. Tested in simulation and in review."
+  current="projects"
+  project="survey-executive"
+>
+  <article class="proj">
+    <header class="top tile" data-win="Survey executive" id="top-win">
+      <div class="tb"><span class="t">survey-executive — readme</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Survey executive"><i></i></button></div>
+      <div class="top-in in">
+        <h1 class="display">Survey executive</h1>
+        <p class="lead">Runs a whole drone-swarm mapping survey, from a field boundary to a fully covered map, for the Waterloo Aerial Robotics Group.</p>
+        <p class="key"><span class="key-n">{survey.scenarios}</span><span class="key-l">Simulated surveys that ended 100% covered, including one with a drone shut off partway and one with a whole route’s photos rejected.</span></p>
+        <dl class="facts">
+          <div><dt>Status</dt><dd><StatusBadge slug="survey-executive" /></dd></div>
+          <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my third task there. I wrote the whole pull request: the design, the executive and its {survey.tests} tests.</dd></div>
+          <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #283</a></dd></div>
+        </dl>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+      </div>
+    </header>
+
+    <section class="part tile first" aria-labelledby="why-h" data-win="Overview">
+      <div class="tb"><span class="t">// 01 · overview</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Overview"><i></i></button></div>
+      <div class="in col">
+      <h2 id="why-h" class="visually-hidden">What it does</h2>
+      <p class="intro">The team had a planner that splits a field into routes, a link to the drones, and a stitcher that builds the map. Nothing ran a whole survey, and nothing checked the field was actually covered. This executive does both.</p>
+      <p>It sends each drone its route one point at a time, works out what ground every photo really saw, and sends drones back to fill any gaps. If a drone goes quiet, the drones still flying split its unflown points between them.</p>
+      <div class="fig wide">
+        <SurveyReplay captionId="sv-cap">
+          <figcaption id="sv-cap" class="small">One simulated survey: {survey.drones} drones over an {survey.field.replace(' ', ' ')} field. Drone 2 is shut off partway and the others finish its route. Every first-round photo from drone 1 is rejected, so a gap opens and one reshoot pass fills it. The shaded area is ground covered by photos that count. Sped up: the simulated drones fly at {survey.simSpeed.replace(' ', ' ')}.</figcaption>
+        </SurveyReplay>
+      </div>
+      </div>
+    </section>
+
+    <section id="data" class="part tile" aria-labelledby="data-h" data-win="The data" data-reveal>
+      <div class="tb"><span class="t">// 02 · the data</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize The data"><i></i></button></div>
+      <div class="in col">
+      <h2 id="data-h">The data and the method</h2>
+      <dl class="defs">
+        <div><dt>Where the data came from</dt><dd>There’s no recorded data and no real photos. The tests make their own: a field about {survey.field.replace(' ', ' ')} near Waterloo, a camera ({survey.camera} pixels, {survey.fov} field of view) and a target of {survey.targetGsd.replace(' ', ' ')} of ground per pixel. In the end-to-end tests, {survey.drones} of the team’s simulated drones fly over real network connections. Each time a drone arrives, the test makes a photo stamped with the drone’s reported position and tilt. The image itself is blank, because nothing in these tests reads pixels. A stand-in stitcher rejects whichever photos a test chooses.</dd></div>
+        <div><dt>What was tuned and what was scored</dt><dd>Nothing is learned, so there’s no training or test split. Every survey is judged the same way: did it end complete, 100% covered, with every route flown in its planned order.</dd></div>
+        <div><dt>What kind of method it is</dt><dd>It isn’t a trained model or a hand-tuned filter. It’s a state machine plus geometry: a queue of points for each drone, a camera model that projects each photo’s corners onto flat ground, and polygon maths to find what’s still uncovered.</dd></div>
+        <div><dt>What it outputs</dt><dd>Commands to each drone (the next point and heading), a live progress report for the team’s dashboard (state, share covered, missions done, each drone’s status), and a final verdict: complete and fully covered, or complete with the gaps listed. The results below are those verdicts.</dd></div>
+      </dl>
+      </div>
+    </section>
+
+    <section id="results" class="part tile" aria-labelledby="results-h" data-win="Results" data-reveal>
+      <div class="tb"><span class="t">// 03 · results</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Results"><i></i></button></div>
+      <div class="in col">
+      <h2 id="results-h">Fully covered in {survey.scenarios} simulated surveys</h2>
+      <table class="facts-table">
+        <caption>All simulated, on the test field described above.</caption>
+        <tbody>
+          <tr><th scope="row">Normal survey</th><td>{survey.missions} of {survey.missions} points, 100% covered, no reshoot needed</td></tr>
+          <tr><th scope="row">A drone shut off partway</th><td>Its last {survey.handedOver} points taken over, 100% covered</td></tr>
+          <tr><th scope="row">A whole route’s photos rejected</th><td>{survey.rejectedPhotos} photos rejected, 1 reshoot round of {survey.reshootMissions} points, 100% covered</td></tr>
+          <tr><th scope="row">Points flown out of order</th><td>0. Every run checks each route was flown in its planned order</td></tr>
+          <tr><th scope="row">Tests</th><td>{survey.tests} unit and end-to-end tests</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="hard" class="part tile" aria-labelledby="hard-h" data-win="What was hard" data-reveal>
+      <div class="tb"><span class="t">// 04 · what was hard</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize What was hard"><i></i></button></div>
+      <div class="in col">
+      <h2 id="hard-h">What was hard</h2>
+      <h3>“Arrived” isn’t “photographed”</h3>
+      <p>Coverage comes from the photos, not from the drones reaching their points. A lost, blurry or rejected photo shows up as a gap and gets reshot.</p>
+      <h3>Tilted photos lie</h3>
+      <p>A drone tilted 60° technically sees {survey.tiltRatio} the ground of a level one, mostly as smear up to {survey.tiltFarEdge.replace(' ', ' ')} away. The executive only counts ground seen at up to 1.5 times the target detail. For a simple camera over flat ground, that limit is one straight line across the photo, so the cut is exact and cheap.</p>
+      <div class="fig wide">
+        <SurveyTilt captionId="tilt-cap">
+          <figcaption id="tilt-cap" class="small">Simulated, from the executive’s footprint code, at the planned height of {survey.altitude.replace(' ', ' ')}. The drone is tilted nose up, looking north. The shading is how much ground each pixel covers. The orange line is where detail passes {survey.limitGsd.replace(' ', ' ')} per pixel: only the part nearer the drone counts.</figcaption>
+        </SurveyTilt>
+      </div>
+      <h3>“Sent” isn’t “accepted”</h3>
+      <p>The send call only says the message went out. A busy drone can turn it down, so the executive trusts what each drone reports back, and resends if a point never shows up.</p>
+      <h3>Checking the checkers</h3>
+      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. The wrong claims were turned down with reasons.</p>
+      </div>
+    </section>
+
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
+      <div class="tb"><span class="t">// 05 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+      <div class="in col">
+      <h2 id="short-h">Where it still falls short</h2>
+      <p>Every result is from simulation: synthetic photos, a stand-in stitcher, and a stand-in for the team’s drone manager, which isn’t finished yet. It assumes flat ground. Abort only stops new commands, because the drones have no hold command yet. The pull request is in review and hasn’t merged.</p>
+      </div>
+    </section>
+
+    <nav class="onward tile" data-win="Next project" aria-label="Code and next project">
+      <div class="tb"><span class="t">// end · code and next project</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Next project"><i></i></button></div>
+      <div class="in">
+      <p class="built">Built with Python, shapely for the polygon maths, the team’s route planner, and pytest. The end-to-end tests run the team’s simulated drones over websockets.</p>
+      <a href={p.repo}><Icon name="github" /> The executive’s code on GitHub (pull request #283)</a>
+      <a href="/projects/andon/">Next project: Andon</a>
+      </div>
+    </nav>
+  </article>
+</Base>
