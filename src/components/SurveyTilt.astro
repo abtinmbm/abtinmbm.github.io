@@ -1,0 +1,159 @@
+---
+// What a tilted photo sees (PR #283 footprint code, simulated, at the planned 28.56 m): the full
+// footprint, shaded by detail, and the part that counts after the detail cut. The 60° view is drawn
+// on the server; the pitch slider appears with JavaScript and redraws the other five stops.
+import tilt from '../data/survey-tilt.json';
+import { TILT, tiltViewBox, tiltMarkup, hatch, gsdMix, type Tilt } from '../lib/survey';
+import { survey } from '../data/metrics';
+
+interface Props { captionId: string }
+const { captionId } = Astro.props;
+const uid = 'tilt';
+const pitches = tilt.pitches as unknown as Tilt[];
+const start = pitches.length - 1;
+const p = pitches[start];
+const row = survey.tilt[start];
+const ticks = [0, 25, 50, 75, 100];
+const X = (e: number) => `${(((e + TILT.e) / (TILT.e * 2)) * 100).toFixed(2)}%`;
+const Y = (n: number) => `${(((TILT.n - n) / (TILT.n - TILT.s)) * 100).toFixed(2)}%`;
+// Where the labels sit, for one pitch.
+const spots = (q: Tilt) => {
+  const far = Math.max(...q.full.map(([, n]) => n));
+  const near = Math.min(...q.full.map(([, n]) => n));
+  const cut = q.cut_north_m;
+  return {
+    counts: cut === null ? (near + far) / 2 : (near + cut) / 2,
+    lost: cut === null ? null : (cut + Math.min(far, TILT.n - 6)) / 2,
+    beyond: far > TILT.n,
+  };
+};
+const sp = spots(p);
+const legend = [0.8, 1, 1.5, 2, 3, 6].map((g) => `color-mix(in srgb, var(--accent) ${gsdMix(g)}%, var(--well))`).join(', ');
+const limitAt = ((Math.log(1.5 / 0.8) / Math.log(6 / 0.8)) * 100).toFixed(1);
+---
+<figure class="tilt" data-tilt aria-describedby={captionId}>
+  <div class="tilt-stage">
+    <div class="tilt-view sunken">
+      <svg class="tilt-map" viewBox={tiltViewBox} role="img"
+        aria-label={`Seen from above, a drone at the bottom tilted ${p.pitch_deg}° looks north. The ground in its photo stretches away and gets less sharp with distance. Only the strip nearest the drone, ${row.kept}, is sharp enough to count.`}>
+        <defs set:html={hatch(uid, 3)} />
+        <g class="tilt-ticks" set:html={ticks.map((n) => `<line x1="${-TILT.e}" x2="${TILT.e}" y1="${-n}" y2="${-n}"/>`).join('')} />
+        <g class="tilt-shape" set:html={tiltMarkup(p, uid)} />
+        <g class="tilt-drone"><path d="M0 -1.5L0 -9M-2.2 -6.6L0 -9.4L2.2 -6.6" /><circle r="2.2" /></g>
+      </svg>
+      <div class="tilt-labels" aria-hidden="true">
+        {ticks.slice(1).map((n) => <span class="tick" style={`top:${Y(n)}`}>{n}&nbsp;m</span>)}
+        <span class="lab counts" style={`top:${Y(sp.counts)}`}>{p.cut_north_m === null ? 'The whole photo counts' : 'Counts'}</span>
+        <span class="lab lost" style={`top:${sp.lost === null ? '0' : Y(sp.lost)}`} hidden={sp.lost === null}>Doesn’t count</span>
+        <span class="lab beyond" hidden={!sp.beyond}>↑ continues to {row.far}</span>
+        <span class="lab drone" style={`top:${Y(-4)};left:${X(4)}`}>Drone</span>
+      </div>
+    </div>
+    <div class="tilt-side">
+      <div class="tilt-ctl" hidden>
+        <label for="tilt-pitch" class="mono">Tilt (pitch)</label>
+        <input id="tilt-pitch" type="range" min="0" max={pitches.length - 1} step="1" value={start} aria-valuetext={`${p.pitch_deg} degrees`} />
+        <div class="tilt-stops mono" aria-hidden="true">{pitches.map((q) => <span>{q.pitch_deg}°</span>)}</div>
+      </div>
+      <dl class="tilt-read">
+        <div><dt>Tilt</dt><dd class="num" data-k="pitch">{row.pitch}°</dd></div>
+        <div><dt>Ground in the photo</dt><dd class="num" data-k="full">{row.full}</dd></div>
+        <div><dt>Against a level photo</dt><dd class="num" data-k="x">{row.x}</dd></div>
+        <div><dt>Far edge</dt><dd class="num" data-k="far">{row.far} away</dd></div>
+        <div class="kept"><dt>Counts after the cut</dt><dd class="num" data-k="kept">{row.kept}</dd></div>
+      </dl>
+      <div class="tilt-key small">
+        <p class="dim">Detail, in cm of ground per pixel: sharp to smeared</p>
+        <div class="tilt-ramp" style={`background: linear-gradient(90deg, ${legend})`}><i style={`left:${limitAt}%`}></i></div>
+        <div class="tilt-ramp-l num dim"><span>0.8</span><span style={`left:${limitAt}%`}>1.5 limit</span><span>6+</span></div>
+      </div>
+    </div>
+  </div>
+  <slot />
+</figure>
+
+<style is:global>
+  .tilt { margin: 0; }
+  .tilt-stage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .tilt-view { position: relative; background: var(--well); padding: 0; }
+  .tilt-map { display: block; width: 100%; height: auto; }
+  .tilt-ticks line { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+  .tilt-shape .tl-full { fill: none; stroke: var(--fg); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .tilt-shape .tl-kept { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .tilt-shape .tl-cut { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .tilt .hatch-l { stroke: var(--fg); stroke-width: 0.6; stroke-opacity: 0.4; }
+  .tilt-drone path { fill: none; stroke: var(--fg); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .tilt-drone circle { fill: var(--fg); stroke: var(--well); stroke-width: 2; vector-effect: non-scaling-stroke; paint-order: stroke; }
+  .tilt-labels { position: absolute; inset: 0; pointer-events: none; font: 400 12.5px/1 var(--mono); }
+  .tilt-labels .tick { position: absolute; left: 6px; transform: translateY(-120%); color: var(--mute); }
+  .tilt-labels .lab { position: absolute; left: 50%; transform: translate(-50%, -50%); padding: 3px 6px; background: var(--well); white-space: nowrap; }
+  .tilt-labels .lab[hidden] { display: none; }
+  .tilt-labels .counts { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tilt-labels .lost { color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+  .tilt-labels .beyond { top: 8px; transform: translateX(-50%); }
+  .tilt-labels .drone { transform: translateY(-50%); background: none; padding: 0; color: var(--mute); }
+
+  .tilt-side { display: grid; gap: var(--s5); align-content: start; }
+  .tilt-ctl { display: grid; gap: 8px; }
+  .tilt-ctl[hidden] { display: none; }
+  .tilt-ctl label { font-size: 14px; color: var(--mute); }
+  .tilt-ctl input { width: 100%; margin: 0; accent-color: var(--accent); height: 28px; }
+  .tilt-stops { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mute); padding-inline: 2px; }
+  .tilt-read { margin: 0; display: grid; }
+  .tilt-read div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); padding-block: 9px; border-top: 1px solid var(--rule); align-items: baseline; }
+  .tilt-read div:last-child { border-bottom: 1px solid var(--rule); }
+  .tilt-read dt { color: var(--mute); font-size: 15px; }
+  .tilt-read dd { margin: 0; font: 400 18px var(--mono); text-align: right; }
+  .tilt-read .kept dd { color: var(--accent); font-size: 24px; }
+  .tilt-key p { margin: 0 0 6px; }
+  .tilt-ramp { position: relative; height: 14px; box-shadow: var(--bevel-in); }
+  .tilt-ramp i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--accent); }
+  .tilt-ramp-l { position: relative; display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--mono); font-size: 12px; height: 1.3em; }
+  .tilt-ramp-l span:nth-child(2) { position: absolute; transform: translateX(-50%); color: var(--accent); }
+  .tilt figcaption { margin-top: var(--s4); }
+  @media (max-width: 760px) {
+    .tilt-stage { grid-template-columns: 1fr; gap: var(--s4); }
+  }
+</style>
+
+<script>
+  import tilt from '../data/survey-tilt.json';
+  import { survey } from '../data/metrics';
+  import { TILT, tiltMarkup, type Tilt } from '../lib/survey';
+
+  // The slider swaps between the six recorded tilts. Nothing animates.
+  const pitches = tilt.pitches as unknown as Tilt[];
+  const Y = (n: number) => `${(((TILT.n - n) / (TILT.n - TILT.s)) * 100).toFixed(2)}%`;
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
+    const ctl = fig.querySelector<HTMLElement>('.tilt-ctl')!;
+    const input = fig.querySelector<HTMLInputElement>('input')!;
+    const shape = fig.querySelector('.tilt-shape')!;
+    const svg = fig.querySelector('svg')!;
+    const counts = fig.querySelector<HTMLElement>('.lab.counts')!;
+    const lost = fig.querySelector<HTMLElement>('.lab.lost')!;
+    const beyond = fig.querySelector<HTMLElement>('.lab.beyond')!;
+    const dd = (k: string) => fig.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const show = (i: number) => {
+      const p = pitches[i], row = survey.tilt[i];
+      shape.innerHTML = tiltMarkup(p, 'tilt');
+      const far = Math.max(...p.full.map(([, n]) => n));
+      const near = Math.min(...p.full.map(([, n]) => n));
+      const cut = p.cut_north_m;
+      counts.textContent = cut === null ? 'The whole photo counts' : 'Counts';
+      counts.style.top = Y(cut === null ? (near + far) / 2 : (near + cut) / 2);
+      lost.hidden = cut === null;
+      if (cut !== null) lost.style.top = Y((cut + Math.min(far, TILT.n - 6)) / 2);
+      beyond.hidden = far <= TILT.n;
+      beyond.textContent = `↑ continues to ${row.far}`;
+      dd('pitch').textContent = `${row.pitch}°`;
+      dd('full').textContent = row.full;
+      dd('x').textContent = row.x;
+      dd('far').textContent = `${row.far} away`;
+      dd('kept').textContent = row.kept;
+      input.setAttribute('aria-valuetext', `${p.pitch_deg} degrees`);
+      svg.setAttribute('aria-label', `Seen from above, a drone at the bottom tilted ${p.pitch_deg}° looks north. ${cut === null ? 'The whole photo is sharp enough to count.' : `Only the strip nearest the drone, ${row.kept}, is sharp enough to count.`}`);
+    };
+    ctl.hidden = false;
+    input.addEventListener('input', () => show(Number(input.value)));
+  }
+</script>

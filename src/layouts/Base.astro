@@ -18,7 +18,7 @@ const projectDesk = Astro.url.pathname === '/projects/';
 // One sharing image per page, made by scripts/og-images.mjs.
 const ogNames: Record<string, string> = {
   '/': 'home', '/projects/': 'projects', '/projects/andon/': 'andon', '/projects/image-stitcher/': 'image-stitcher',
-  '/projects/lloyd/': 'lloyd', '/projects/dose-coach/': 'dose-coach', '/tour/': 'tour',
+  '/projects/lloyd/': 'lloyd', '/projects/survey-executive/': 'survey-executive', '/projects/dose-coach/': 'dose-coach', '/tour/': 'tour',
   '/about/': 'about', '/resume/': 'resume', '/photography/': 'photography',
 };
 const ogName = is404 ? 'not-found' : ogNames[Astro.url.pathname] ?? 'home';
@@ -34,11 +34,11 @@ const nav = [
   { href: '/#contact', label: 'Contact', key: 'contact' },
 ];
 const work = featured();
-const projectIcon: Partial<Record<string, 'andon' | 'stitcher' | 'lloyd' | 'dose'>> = { andon: 'andon', 'image-stitcher': 'stitcher', lloyd: 'lloyd', 'dose-coach': 'dose' };
+const projectIcon: Partial<Record<string, 'andon' | 'stitcher' | 'lloyd' | 'survey' | 'dose'>> = { andon: 'andon', 'image-stitcher': 'stitcher', lloyd: 'lloyd', 'survey-executive': 'survey', 'dose-coach': 'dose' };
 // Taskbar tabs open project windows. Detail pages can switch directly between write-ups.
 const target = (slug: string, href?: string) => projectDesk ? `#${slug}` : (home ? `/projects/#${slug}` : href ?? `/projects/#${slug}`);
 const cmdk = [
-  { k: 'Take the demo tour', d: 'Four project demos', h: '/tour/' },
+  { k: 'Take the demo tour', d: 'Five project demos', h: '/tour/' },
   ...work.map((p) => ({ k: p.name, d: p.team === 'warg' ? 'Project · WARG' : 'Project', h: p.href ?? `/projects/#${p.slug}` })),
   { k: 'All projects', d: 'Demos and Archive', h: '/projects/' },
   { k: 'Archive', d: 'Earlier projects', h: '/projects/#archive' },
@@ -279,7 +279,7 @@ const segs = Array.from({ length: 20 });
     .topbar .nav-btn:active { padding: 9px 4px 7px 6px; }
     .taskbar { --taskbar-gap: clamp(3px, 1vw, 6px); gap: var(--taskbar-gap); padding-inline: 4px; }
     .taskbar .task-label, .startbtn .sl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-    .taskbar .btn { width: clamp(27px, 8vw, 36px); padding: 0; justify-content: center; }
+    .taskbar .btn { width: clamp(22px, 7.4vw, 36px); padding: 0; justify-content: center; }
     .taskbar .px-icon { width: 20px; height: 20px; }
     .tabs, .launchers { gap: var(--taskbar-gap); padding-left: var(--taskbar-gap); }
     .tray { font-size: 11px; padding: 3px 4px; gap: 4px; }

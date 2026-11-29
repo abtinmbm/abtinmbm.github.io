@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { featured } from '../src/data/projects';
 
-const pages = ['/', '/tour/', '/projects/', '/projects/andon/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
+const pages = ['/', '/tour/', '/projects/', '/projects/andon/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/survey-executive/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
 const widths = [320, 390, 768, 1280, 1920];
 
 for (const path of pages) {
@@ -216,16 +216,18 @@ test('the demo tour follows Featured order and silences Andon when leaving the s
   }).toBeLessThan(0.5);
   await next.click();
   await expect(audio).toHaveJSProperty('paused', true);
-  await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
-  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('heading', { name: 'How do you know the whole field was photographed?' })).toBeVisible();
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
   await next.click();
   await expect(page.getByRole('heading', { name: 'Can a wrist sensor coach a curl?' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Finish tour' })).toBeFocused();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page).toHaveURL(/#demo-lloyd$/);
+  await expect(page).toHaveURL(/#demo-image-stitcher$/);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
 });
 
 test('the demo tour shows each project and its full write-up link without JavaScript', async ({ browser }) => {
@@ -445,4 +447,38 @@ test('status badges read from the project list', async ({ page }) => {
   const lloyd = featured().find((project) => project.slug === 'lloyd')!;
   await expect(page.locator('#image-stitcher .meta')).toContainText(new RegExp(stitcher.status, 'i'));
   await expect(page.locator('#lloyd .meta')).toContainText(new RegExp(lloyd.status, 'i'));
+});
+
+test('the survey replay shows the finished survey when motion is reduced, and replays when allowed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/survey-executive/');
+  const fig = page.locator('[data-survey]').first();
+  await expect(fig.locator('.sv-states [aria-current]')).toHaveText('Complete');
+  await expect(fig.locator('.sv-read').first()).toContainText('100.0%');
+  await expect(fig.locator('.sv-read').nth(1)).toContainText('60 / 60');
+  await expect(fig.getByRole('button', { name: 'Replay the survey' })).toBeHidden();
+  await expect(page.getByText(/simulated/i).first()).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  const replay = fig.getByRole('button', { name: 'Replay the survey' });
+  await replay.scrollIntoViewIfNeeded();
+  await replay.click();
+  await expect(fig.locator('.sv-states [aria-current]')).toHaveText(/Planning|Surveying/);
+  await expect(fig.locator('.sv-states [aria-current]')).toHaveText('Complete', { timeout: 25_000 });
+});
+
+test('the tilt slider steps through the six recorded tilts', async ({ page }) => {
+  await page.goto('/projects/survey-executive/');
+  const fig = page.locator('[data-tilt]');
+  const slider = fig.getByRole('slider', { name: 'Tilt (pitch)' });
+  await expect(fig.locator('[data-k="kept"]')).toHaveText('410 m²');
+  await slider.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(fig.locator('[data-k="pitch"]')).toHaveText('30°');
+  await expect(fig.locator('[data-k="kept"]')).toHaveText('1,073 m²');
+  await page.keyboard.press('Home');
+  await expect(fig.locator('.lab.counts')).toHaveText('The whole photo counts');
+  await expect(fig.locator('.lab.lost')).toBeHidden();
 });

@@ -91,6 +91,19 @@ export const projects: Project[] = [
     short: 'Lloyd',
   },
   {
+    slug: 'survey-executive',
+    name: 'Survey Executive',
+    line: 'Runs a whole multi-drone mapping survey and checks the field is really covered. Tested in simulation for WARG.',
+    status: 'in review',
+    // first commit of UWARG/autonomy-monorepo PR #283 (f57461c)
+    start: '2026-11-28T17:21:40Z',
+    href: '/projects/survey-executive/',
+    repo: 'https://github.com/UWARG/autonomy-monorepo/pull/283',
+    team: 'warg',
+    featured: true,
+    short: 'Survey',
+  },
+  {
     slug: 'andon',
     name: 'Andon',
     line: 'Learns what a healthy machine sounds like. On a Raspberry Pi Pico, it detects a fan fault and cuts the power.',
@@ -116,7 +129,7 @@ export const projects: Project[] = [
 ];
 
 /** The homepage order of featured work, and the Archive (newest first). */
-export const featuredOrder = ['andon', 'image-stitcher', 'lloyd', 'dose-coach'];
+export const featuredOrder = ['andon', 'lloyd', 'survey-executive', 'image-stitcher', 'dose-coach'];
 export const featured = (): Project[] => {
   const f = projects.filter((p) => p.featured);
   const rank = (p: Project) => { const i = featuredOrder.indexOf(p.slug); return i < 0 ? 99 : i; };
