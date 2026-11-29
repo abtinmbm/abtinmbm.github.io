@@ -129,7 +129,7 @@ export const projects: Project[] = [
 ];
 
 /** The homepage order of featured work, and the Archive (newest first). */
-export const featuredOrder = ['andon', 'lloyd', 'survey-executive', 'image-stitcher', 'dose-coach'];
+export const featuredOrder = ['andon', 'survey-executive', 'image-stitcher', 'lloyd', 'dose-coach'];
 export const featured = (): Project[] => {
   const f = projects.filter((p) => p.featured);
   const rank = (p: Project) => { const i = featuredOrder.indexOf(p.slug); return i < 0 ? 99 : i; };

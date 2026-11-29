@@ -15,8 +15,9 @@
 .top .top-in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: 'title title' 'lead lead' 'metrics facts' 'contents contents'; gap: var(--s4) var(--s6); max-width: 64rem; margin-inline: auto; padding: var(--s6) 30px var(--s5); align-items: start; }
 .top h1 { grid-area: title; font: 400 clamp(42px, 5.7vw, 86px)/1 var(--mono); letter-spacing: -0.03em; }
 .top .lead { grid-area: lead; font-size: var(--t-lead); line-height: 1.45; max-width: 62ch; }
-.top-in > .key, .top-in > .key-stack { grid-area: metrics; }
-.key-stack { display: grid; gap: var(--s3); }
+.top-in > .key, .top-in > .key-stack { grid-area: metrics; align-self: stretch; }
+.key-stack > .key:last-child { flex: 1; }
+.key-stack { display: flex; flex-direction: column; gap: var(--s3); }
 .top-in > .facts { grid-area: facts; }
 .top-in > .toc { grid-area: contents; }
 @media (min-width: 901px) { .top .lead { min-block-size: 2lh; } }
@@ -36,9 +37,12 @@
 .facts dd a { font-weight: 600; }
 .badge { font-family: var(--mono); font-weight: 400; }
 
-.toc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; }
-.toc span { font: 400 13px var(--mono); color: var(--mute); margin-right: 6px; }
-.toc a { font: 400 13px/1 var(--mono); text-decoration: none; padding: 7px 10px; background: var(--panel); box-shadow: var(--bevel), 0 0 0 1px var(--fg); }
+/* "On this page": a full-width index strip along the bottom of the header window. Each link
+   carries its section's number, so it matches the title bars below (the overview is 01). */
+.toc { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin-top: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--rule); counter-reset: sec 1; }
+.toc span { flex: 0 0 100%; font: 400 13px var(--mono); color: var(--mute); margin-bottom: 2px; }
+.toc a { flex: 1 1 auto; white-space: nowrap; display: flex; align-items: baseline; justify-content: center; gap: 8px; font: 400 13px/1.2 var(--mono); text-decoration: none; text-align: center; padding: 9px 8px; background: var(--panel); box-shadow: var(--bevel), 0 0 0 1px var(--fg); counter-increment: sec; }
+.toc a::before { content: counter(sec, decimal-leading-zero); color: var(--accent); }
 .toc a:hover { background: color-mix(in srgb, var(--panel), var(--accent) 10%); }
 .toc a:active { box-shadow: var(--bevel-press), 0 0 0 1px var(--fg); }
 
@@ -83,9 +87,9 @@
 .code-link { display: inline-flex; align-items: center; gap: 0.5em; }
 
 /* ---------- the last window: code and the next project ---------- */
-.onward > .in { display: grid; gap: var(--s4); padding: 24px 30px 28px; }
-.onward .built { color: var(--mute); }
-.onward a { font: 400 clamp(18px, 1.8vw, 22px)/1.25 var(--mono); text-decoration: none; display: inline-flex; align-items: center; gap: 0.6em; justify-self: start;
+.onward > .in { display: grid; gap: var(--s4); justify-items: center; text-align: center; padding: 24px 30px 28px; }
+.onward .built { color: var(--mute); max-width: 60ch; }
+.onward a { font: 400 clamp(18px, 1.8vw, 22px)/1.25 var(--mono); text-decoration: none; display: inline-flex; align-items: center; gap: 0.6em; justify-self: center;
   padding: 12px 16px; background: var(--panel); box-shadow: var(--bevel), 0 0 0 1px var(--fg); }
 .onward a:hover { background: color-mix(in srgb, var(--panel), var(--accent) 10%); }
 .onward a:active { box-shadow: var(--bevel-press), 0 0 0 1px var(--fg); }
@@ -100,6 +104,9 @@
   .part > .in { padding: 22px 16px 24px; }
   .onward > .in { padding: 20px 16px 22px; }
   .facts div { grid-template-columns: 1fr; gap: 2px; }
+  .toc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toc span { grid-column: 1 / -1; }
+  .toc a { justify-content: flex-start; text-align: left; white-space: normal; }
   .duo { grid-template-columns: 1fr; }
   .facts-table th { width: auto; }
   .part > .in > figure, .part > .in > .fig { margin-block: var(--s5); }

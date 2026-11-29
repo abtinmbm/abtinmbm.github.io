@@ -54,16 +54,16 @@ const experience: Entry[] = [
       'Implemented lens undistortion and blur, exposure and tilt checks that keep unusable photos out of the map.',
     ],
     }, {
-    title: 'Swarm spacing (Lloyd’s algorithm)', href: '/projects/lloyd/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/247', pr: 'Pull request #247 (in review)',
-    points: [
-      'Built a swarm-spacing module (Lloyd’s algorithm, Voronoi cells, Shapely) that spreads drones evenly over concave, GPS-bounded fields, cutting spacing variation (CV) from 0.46 to 0.06 in simulation.',
-    ],
-    }, {
     title: 'Survey mission executive', href: '/projects/survey-executive/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/283', pr: 'Pull request #283 (in review)',
     points: [
       'Built a Python mission executive that runs a multi-drone mapping survey end to end: in-order dispatch per drone, photo-based coverage tracking, gap reshoot rounds and dropout recovery.',
       'Verified it on the team’s simulated drone fleet over websockets: with one of 3 drones killed mid-survey or a whole route’s 24 photos rejected, every survey still ended 100% covered.',
       'Derived an attitude-aware photo footprint (pinhole ray casting through roll, pitch and yaw) with a detail cut that stops a 60° tilted photo claiming 228.7× a level photo’s ground in simulation.',
+    ],
+    }, {
+    title: 'Swarm spacing (Lloyd’s algorithm)', href: '/projects/lloyd/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/247', pr: 'Pull request #247 (in review)',
+    points: [
+      'Built a swarm-spacing module (Lloyd’s algorithm, Voronoi cells, Shapely) that spreads drones evenly over concave, GPS-bounded fields, cutting spacing variation (CV) from 0.46 to 0.06 in simulation.',
     ],
     }],
   },
