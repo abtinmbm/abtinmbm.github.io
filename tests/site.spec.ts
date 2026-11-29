@@ -216,18 +216,18 @@ test('the demo tour follows Featured order and silences Andon when leaving the s
   }).toBeLessThan(0.5);
   await next.click();
   await expect(audio).toHaveJSProperty('paused', true);
-  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
-  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: 'How do you know the whole field was photographed?' })).toBeVisible();
-  await next.click();
+  await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
   await next.click();
   await expect(page.getByRole('heading', { name: 'Can a wrist sensor coach a curl?' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Finish tour' })).toBeFocused();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page).toHaveURL(/#demo-image-stitcher$/);
+  await expect(page).toHaveURL(/#demo-lloyd$/);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
 });
 
 test('the demo tour shows each project and its full write-up link without JavaScript', async ({ browser }) => {
