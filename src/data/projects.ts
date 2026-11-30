@@ -81,9 +81,11 @@ export const projects: Project[] = [
     slug: 'lloyd',
     name: 'Lloyd’s algorithm',
     line: 'Finds positions that spread a drone swarm evenly across a GPS-bounded field. Tested in simulation for WARG.',
-    status: 'in review',
-    // first commit of UWARG/autonomy-monorepo PR #247
+    status: 'merged',
+    // first commit of UWARG/autonomy-monorepo PR #247; last commit 232d6f6 (2026-11-30 09:14 UTC),
+    // approved and merged as d2853bc on 2026-11-30 15:28 UTC.
     start: '2026-11-06T23:39:57Z',
+    end: '2026-11-30T23:59:00Z',
     href: '/projects/lloyd/',
     repo: 'https://github.com/UWARG/autonomy-monorepo/pull/247',
     team: 'warg',
