@@ -18,7 +18,7 @@ const projectEntries: Entry[] = [
     title: 'Andon: machine-sound anomaly detection', href: '/projects/andon/',
     meta: 'Python, C, Raspberry Pi Pico 2', when: 'Oct. 2026 – Dec. 2026',
     points: [
-      'Built a Pico 2 acoustic fault detector that cut fan power via MOSFET in under 10 seconds, with 8–10 successful trials for each of 3 fault types.',
+      'Built a Pico 2 acoustic fault detector with MOSFET shutoff, demonstrating fan power cuts in under 10 seconds across 3 tested fault types.',
       'Implemented I2S audio capture in C using PIO and DMA. Log-mel feature extraction and per-fan Gaussian mixture scoring took 1.684 ms per 32 ms audio frame.',
       'Reproduced the DCASE 2020 autoencoder baseline and trained a PyTorch CNN on healthy audio alone, raising held-out mean AUC from 79.70% to 92.13%.',
       'Quantized the CNN to int8, shrinking it from 383.0 KB to 98.7 KB at 92.08% AUC. Verified the Pico 2 C port’s integer results bit for bit against Python.',
