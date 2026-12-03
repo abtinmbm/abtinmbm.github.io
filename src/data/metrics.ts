@@ -115,6 +115,14 @@ export const andon = {
   // README "On the device (H5)": the three fans' float32 mixtures.
   gmmFlash: '402,480 B',
   gmmMsPerFrame: '1.684 ms',
+  // Public Andon README at 2b4aff9, "Measured on the board (H7)": Sunon, separately for card and tape.
+  sunonStopsPerFault: '10/10',
+  // Public Andon README at e433b6f, "December 2 filmed underspeed run".
+  filmedUnderspeedSwitches: 'eight',
+  // results/h7_unseen.md, h7_unseen_levelmatched: the held-out tape recordings after matching volume.
+  unseenMatchedClipAuc: '100%',
+  unseenMatchedWindowRate: '1.23%',
+  unseenFalseAlarmTarget: '1%',
   // results/h6_jidoka.md (board run at 55cd2cf, one trial per fan): 5 s hold-off, limits on the first 584 windows
   // (10 min), 60 s watched, then 100 % to 85 % by serial command. Switch to fan off (gate pin low), board clock.
   jidokaHoldoff: '5-second',

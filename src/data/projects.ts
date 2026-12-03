@@ -108,9 +108,10 @@ export const projects: Project[] = [
   {
     slug: 'andon',
     name: 'Andon',
-    line: 'Learns what a healthy machine sounds like. On a Raspberry Pi Pico, it detects a fan fault and cuts the power.',
-    status: 'in progress',
+    line: 'Learns what a healthy machine sounds like. On a Raspberry Pi Pico 2, it detects fan faults and cuts power.',
+    status: 'finished',
     start: '2026-10-17T06:14:06Z',
+    end: '2026-12-03T23:59:59Z',
     href: '/projects/andon/',
     repo: 'https://github.com/abtinmbm/andon',
     featured: true,
