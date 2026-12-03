@@ -1,15 +1,21 @@
 ---
-import trace from '../data/andon-replay.json';
-import { chartSvg, redDelay, STATE_TEXT } from '../lib/replay';
+import dcaseTrace from '../data/andon-replay.json';
+import { chartSvg, redDelay, STATE_TEXT, type Trace } from '../lib/replay';
 
-interface Props { captionId: string; autoplay?: boolean; }
-const { captionId, autoplay = true } = Astro.props;
+interface Props {
+  captionId: string;
+  autoplay?: boolean;
+  trace?: Trace;
+  audioSrc?: string;
+  chartLabel?: string;
+}
+const { captionId, autoplay = true, trace = dcaseTrace, audioSrc = '/audio/andon-fan-replay.mp3', chartLabel } = Astro.props;
 const n = trace.t.length;
 // First paint and the no-JS view show the finished replay.
 const initial = chartSvg(trace, n, 880, 340);
-const label = `Anomaly score over two and a half minutes of one fan's sound. During normal running it stays mostly under both limits. A few windows go over, which turns the light yellow briefly, but never three in a row over the control limit. After the fault starts it jumps above the control limit, and the light turns red ${redDelay(trace).toFixed(1)} seconds later.`;
+const label = chartLabel ?? `Anomaly score over two and a half minutes of one fan's sound. During normal running it stays mostly under both limits. A few windows go over, which turns the light yellow briefly, but never three in a row over the control limit. After the fault starts it jumps above the control limit, and the light turns red ${redDelay(trace).toFixed(1)} seconds later.`;
 ---
-<figure class="replay" data-replay data-autoplay={autoplay ? '' : undefined} aria-describedby={captionId}>
+<figure class="replay" data-replay data-trace={Astro.props.trace ? JSON.stringify(trace) : undefined} data-autoplay={autoplay ? '' : undefined} aria-describedby={captionId}>
   <div class="rp-bar" hidden>
     <button type="button" class="btn sm rp-toggle">Play replay</button>
     <button type="button" class="btn sm rp-jump">Jump to fault</button>
@@ -30,10 +36,12 @@ const label = `Anomaly score over two and a half minutes of one fan's sound. Dur
     </div>
     <details class="rp-credit">
       <summary>Recording source</summary>
-      <p>Fan audio from the <a href="https://zenodo.org/records/3678171">DCASE 2020 Task 2 development set</a> (Koizumi et al., MIMII recordings by Purohit et al.). Clips joined, padded and encoded as MP3 under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+      <slot name="recording-source">
+        <p>Fan audio from the <a href="https://zenodo.org/records/3678171">DCASE 2020 Task 2 development set</a> (Koizumi et al., MIMII recordings by Purohit et al.). Clips joined, padded and encoded as MP3 under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+      </slot>
     </details>
     <span class="visually-hidden rp-message" role="status"></span>
-    <audio src="/audio/andon-fan-replay.mp3" preload="none" muted></audio>
+    <audio src={audioSrc} preload="none" muted></audio>
   </div>
   <slot />
 </figure>
@@ -74,13 +82,13 @@ const label = `Anomaly score over two and a half minutes of one fan's sound. Dur
   import { chartSvg, STATE_TEXT, type Trace } from '../lib/replay';
   import data from '../data/andon-replay.json';
 
-  const tr = data as Trace;
-  const N = tr.t.length;
-  const end = tr.faultEnd;
-  const beforeFault = Math.max(0, tr.faultStart - 5);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-replay]')) {
+    const tr: Trace = fig.dataset.trace ? JSON.parse(fig.dataset.trace) : data;
+    const N = tr.t.length;
+    const end = tr.faultEnd;
+    const beforeFault = tr.faultStart - Math.min(5, tr.faultStart / 3);
     const svg = fig.querySelector('svg')!;
     const lamps = [...fig.querySelectorAll<HTMLElement>('.rp-lamps i')];
     const state = fig.querySelector<HTMLElement>('.rp-state')!;
@@ -105,7 +113,7 @@ const label = `Anomaly score over two and a half minutes of one fan's sound. Dur
       const l = (n ? tr.light[n - 1] : 'G') as keyof typeof STATE_TEXT;
       lamps.forEach((i) => i.classList.toggle('on', i.dataset.l === l));
       state.textContent = STATE_TEXT[l];
-      const elapsed = `${time.toFixed(1)} s of ${end.toFixed(0)} s`;
+      const elapsed = `${time.toFixed(1)} s of ${end.toFixed(1)} s`;
       if (!scrubbing) range.valueAsNumber = time;
       range.setAttribute('aria-valuetext', `${elapsed}, ${STATE_TEXT[l]}`);
       now.textContent = `${elapsed} · ${sound ? '1×' : '8×'}`;
@@ -205,7 +213,7 @@ const label = `Anomaly score over two and a half minutes of one fan's sound. Dur
     audio.addEventListener('ended', () => { time = end; pendingSeek = null; pause(); });
     audio.addEventListener('pause', () => { if (sound && wanted && audio.paused && !audio.ended) pause(); });
     audio.addEventListener('play', () => {
-      for (const other of document.querySelectorAll('audio')) if (other !== audio) other.pause();
+      for (const other of document.querySelectorAll<HTMLMediaElement>('audio, video')) if (other !== audio) other.pause();
     });
     document.addEventListener('play', (event) => {
       if (sound && wanted && event.target instanceof HTMLMediaElement && event.target !== audio) pause();

@@ -19,12 +19,12 @@ const old = archive();
 <Base title="Projects | Abtin Aryanpour" description="Explore Abtin Aryanpour’s individual and design-team projects, interactive demos, and archive." current="projects">
   <h1 class="visually-hidden">Projects</h1>
   <div class="tiles">
-    <div class="sec"><h2><small>// 01</small>Andon</h2><p>Solo project, October 2026 to now.</p></div>
+    <div class="sec"><h2><small>// 01</small>Andon</h2><p>Solo project, October–December 2026.</p></div>
     <Win title="andon — replay" name="Andon" id="andon" as="article" class="w-andon" inClass="andon-in" label="Andon" reveal>
       <div class="a-text">
-        <p class="line">Hears when a machine starts to sound wrong, after learning only from healthy recordings. On a Raspberry Pi Pico 2 it now hears a fault in a real fan and cuts the fan’s power by itself.</p>
-        <p class="read sunken"><b>{andon.meanAuc}</b><span>AUC on held-out test recordings, scored once (50% is a coin flip), against {andon.baselineAuc} for the challenge’s baseline.</span></p>
-        <p class="meta"><span><i class="dot in-progress"></i>{statusText['in progress']}</span><span>Python · PyTorch · C · Pico SDK</span></p>
+        <p class="line">Learns from healthy recordings. On a Raspberry Pi Pico 2, it listens for fan faults and cuts the fan’s power when the light turns red.</p>
+        <p class="read sunken"><b>{andon.meanAuc}</b><span>Mean AUC on held-out DCASE benchmark recordings, against {andon.baselineAuc} for the challenge baseline.</span></p>
+        <p class="meta"><span><i class:list={['dot', p('andon').status.replace(' ', '-')]}></i>{statusText[p('andon').status]}</span><span>Python · PyTorch · C · Pico SDK</span></p>
         <div class="links"><a class="btn go" href="/projects/andon/">Read about Andon</a><a class="btn" href={p('andon').repo}><Icon name="github" />Code<span class="visually-hidden"> for Andon on GitHub</span></a></div>
         <div class="specs">
           <figure><div class="sunken"><Picture src={specNormal} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 640]} sizes="(max-width: 900px) 45vw, 16vw" alt="Spectrogram of a normal clip: steady bright bands in the low frequencies." /></div><figcaption>Normal</figcaption></figure>
@@ -33,7 +33,7 @@ const old = archive();
       </div>
       <div class="a-media">
         <AndonReplay captionId="andon-cap">
-          <figcaption id="andon-cap" class="cap">One fan’s real scores from the development test clips: about two minutes of normal running, then a fault. This machine was picked to show how the light works.</figcaption>
+          <figcaption id="andon-cap" class="cap">Replay of DCASE development recordings from one fan, picked to show how the light works.</figcaption>
         </AndonReplay>
       </div>
     </Win>

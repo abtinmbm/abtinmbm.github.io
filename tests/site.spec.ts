@@ -180,7 +180,7 @@ test('Home features the projects and hands off to the Projects tab with the demo
 test('the Andon replay plays when motion is allowed and can be paused', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/projects/andon/');
-  const fig = page.locator('[data-replay]');
+  const fig = page.locator('[data-replay][aria-describedby="replay-cap"]');
   await fig.scrollIntoViewIfNeeded();
   const now = fig.locator('.rp-now');
   const first = await now.textContent();
@@ -247,7 +247,7 @@ for (const path of ['/tour/', '/projects/andon/']) {
   test(`${path} can seek with sound on and preserves sound on pause and resume`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
-    const replay = page.locator('[data-replay]');
+    const replay = page.locator('[data-replay]:not([data-trace])');
     const sound = replay.getByRole('button', { name: 'Sound', exact: true });
     const audio = replay.locator('audio');
     const position = () => audio.evaluate((el: HTMLAudioElement) => el.currentTime);
@@ -280,6 +280,59 @@ for (const path of ['/tour/', '/projects/andon/']) {
     await expect.poll(position).toBeGreaterThan(50);
   });
 }
+
+test('the hardware replays use independent board traces and synchronized audio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/projects/andon/#demo');
+  const sunon = page.locator('[data-replay][aria-describedby="sunon-trace-caption"]');
+  const anvision = page.locator('[data-replay][aria-describedby="anvision-trace-caption"]');
+  await expect(sunon.locator('svg')).toContainText('Red 29.1 s later');
+  await expect(anvision.locator('svg')).toContainText('Red 3.5 s later');
+  const sunonAudio = sunon.locator('audio');
+  const anvisionAudio = anvision.locator('audio');
+  await expect(sunonAudio).toHaveJSProperty('paused', true);
+  await expect(anvisionAudio).toHaveJSProperty('paused', true);
+  for (const replay of [sunon, anvision]) {
+    const audio = replay.locator('audio');
+    const timeline = replay.getByRole('slider', { name: 'Replay time' });
+    await replay.getByRole('button', { name: 'Jump to fault' }).click();
+    await replay.getByRole('button', { name: 'Sound', exact: true }).click();
+    await expect(audio).toHaveJSProperty('paused', false);
+    await expect(audio).toHaveJSProperty('muted', false);
+    await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(1);
+    await expect.poll(async () => {
+      const playhead = await timeline.evaluate((el: HTMLInputElement) => el.valueAsNumber);
+      const playback = await audio.evaluate((el: HTMLAudioElement) => el.currentTime);
+      return Math.abs(playhead - playback);
+    }).toBeLessThan(0.5);
+  }
+  await expect(sunonAudio).toHaveJSProperty('paused', true);
+  await anvision.getByRole('button', { name: 'Pause replay' }).click();
+  await expect(anvisionAudio).toHaveJSProperty('paused', true);
+});
+
+test('Andon section links match the title bars and hardware replays use the overview width', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/projects/andon/');
+    const sections = await page.locator('.proj .toc a').evaluateAll((links) => links.map((link) => {
+      const id = link.getAttribute('href')!;
+      return [id, document.querySelector(`${id} .tb .t`)?.textContent?.match(/\d+/)?.[0]];
+    }));
+    expect(sections).toEqual([
+      ['#how', '02'], ['#data', '03'], ['#results', '04'], ['#hard', '05'],
+      ['#hardware', '06'], ['#live', '07'], ['#demo', '08'],
+    ]);
+    const [overview, ...hardware] = await page.locator('.proj [data-replay]').evaluateAll((replays) =>
+      replays.map((replay) => {
+        const { x, width } = replay.getBoundingClientRect();
+        return [x, width];
+      }));
+    expect(hardware).toEqual([overview, overview]);
+  }
+});
 
 test('the stitcher map grows with the slider and the keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
