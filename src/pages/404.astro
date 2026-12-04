@@ -7,7 +7,7 @@ import Win from '../components/Win.astro';
       <h1 id="lost-heading" class="display">Page not found</h1>
       <p class="lead">The page may have moved, or the address may have a typo.</p>
       <ul>
-        <li><a class="btn go" href="/">Return to desktop</a></li>
+        <li><a class="btn go" href="/">Back to the homepage</a></li>
         <li><a class="btn" href="/projects/">See projects</a></li>
       </ul>
       <p><a href="mailto:aryanpourabtin@gmail.com">Email me about a broken link</a></p>
@@ -15,9 +15,9 @@ import Win from '../components/Win.astro';
 </Base>
 
 <style>
-  .lost { max-width: 46rem; }
+  .lost { max-width: 64rem; padding: 26vh var(--pad) 20vh; }
   .lost :global(.lost-text) { display: grid; gap: var(--s5); padding-block: var(--s6); }
-  h1 { font-size: var(--t-h2); line-height: 1.05; }
+  h1 { font-size: clamp(44px, 11vw, 200px); line-height: .84; letter-spacing: -0.055em; }
   .lead { font-size: var(--t-lead); line-height: 1.4; max-width: 30em; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3); }
 </style>

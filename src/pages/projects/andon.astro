@@ -12,7 +12,7 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import sunonTrace from '../../data/andon-replay-sunon.json';
 import anvisionTrace from '../../data/andon-replay-anvision.json';
 import { andon } from '../../data/metrics';
-import { projects } from '../../data/projects';
+import { projects, statusText } from '../../data/projects';
 import '../../styles/project.css';
 
 const p = projects.find((x) => x.slug === 'andon')!;
@@ -44,11 +44,26 @@ const hardwareClips = [
   project="andon"
 >
   <article class="proj">
-    <header class="top tile" data-win="Andon" id="top-win">
-      <div class="tb"><span class="t">andon — readme</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Andon"><i></i></button></div>
-      <div class="top-in in">
-        <h1 class="display">Andon</h1>
+    <header class="phead" data-scene="andon" data-view="head" id="top">
+      <canvas class="mini" aria-hidden="true"></canvas>
+      <p class="pstat">{statusText[p.status]} · October–December 2026 · solo project</p>
+        <h1 data-split="chars">Andon</h1>
         <p class="lead">Andon learns what a healthy machine sounds like. On a Raspberry Pi Pico 2, it listens for fan faults and cuts the fan’s power when the light turns red.</p>
+    </header>
+
+    <section class="told" data-scene="andon" data-view="told" aria-label="The project in three steps">
+      <div class="stage">
+        <canvas class="mini" aria-hidden="true"></canvas>
+        <p class="say">This is a small fan running normally, recorded for Andon. Each row of points is one band of its sound, low notes at the front; height is loudness.</p>
+        <p class="say">Ten seconds in, the recording switches to the same fan with a card strip over a third of its intake. It gets louder, most of all between 250 and 1,000&nbsp;Hz.</p>
+        <p class="say">A model that only ever heard normal running notices the change. In ten trials out of ten, the Pico&nbsp;2 cut the fan’s power by itself.</p>
+        <p class="src">Sunon 40&nbsp;mm fan, held-out session d3: two real 10&nbsp;s recordings placed end to end. Drag to turn it.</p>
+        <p class="live" aria-hidden="true" data-live></p>
+      </div>
+    </section>
+
+    <section class="summary calm" aria-label="Summary">
+      <div class="top-in">
         <div class="key-stack">
           <p class="key"><span class="key-n">{andon.meanAuc}</span><span class="key-l">Mean AUC on held-out DCASE recordings, against <b>{andon.baselineAuc}</b> for the challenge baseline.</span></p>
           <p class="key key-sm"><span class="key-n">{andon.sunonStopsPerFault}</span><span class="key-l">automatic power cuts per fault in the Sunon’s live intake-obstruction and blade-imbalance trials.</span></p>
@@ -69,7 +84,7 @@ const hardwareClips = [
           <a href="#demo">Hardware demo</a>
         </nav>
       </div>
-    </header>
+    </section>
 
     <section class="part tile first" aria-labelledby="why-h" data-win="Overview">
       <div class="tb"><span class="t">// 01 · overview</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Overview"><i></i></button></div>

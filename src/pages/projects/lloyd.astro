@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import LloydSpread from '../../components/LloydSpread.astro';
 import { lloyd } from '../../data/metrics';
-import { projects } from '../../data/projects';
+import { projects, statusText } from '../../data/projects';
 import '../../styles/project.css';
 
 const p = projects.find((x) => x.slug === 'lloyd')!;
@@ -16,11 +16,26 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
   project="lloyd"
 >
   <article class="proj">
-    <header class="top tile" data-win="Lloyd’s algorithm" id="top-win">
-      <div class="tb"><span class="t">lloyd — readme</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Lloyd’s algorithm"><i></i></button></div>
-      <div class="top-in in">
-        <h1 class="display">Lloyd’s algorithm</h1>
+    <header class="phead" data-scene="lloyd" data-view="head" id="top">
+      <canvas class="mini" aria-hidden="true"></canvas>
+      <p class="pstat">{statusText[p.status]} · November 2026 · Waterloo Aerial Robotics Group</p>
+        <h1 data-split="chars">Lloyd’s algorithm</h1>
         <p class="lead">Spreads a drone swarm evenly across a field with a GPS boundary, for the Waterloo Aerial Robotics Group.</p>
+    </header>
+
+    <section class="told" data-scene="lloyd" data-view="told" aria-label="The project in three steps">
+      <div class="stage">
+        <canvas class="mini" aria-hidden="true"></canvas>
+        <p class="say">Ten simulated drones start bunched near one launch point in an L-shaped field.</p>
+        <p class="say">Each step, every drone flies to the middle of the area closest to it. Those areas are the cells you see.</p>
+        <p class="say">After 32 steps the drones are spread evenly and stop moving. Across 90 simulated runs, every one converged.</p>
+        <p class="src">Simulated run: 10 drones in an L-shaped field 200&nbsp;m across, all 32 iterations. Drag to turn it.</p>
+        <p class="live" aria-hidden="true" data-live></p>
+      </div>
+    </section>
+
+    <section class="summary calm" aria-label="Summary">
+      <div class="top-in">
         <p class="key"><span class="key-n">{lloyd.cvStart} → {lloyd.cvEnd}</span><span class="key-l">Median spacing unevenness from a bunched start to the end, where 0 is perfectly even. <b>{lloyd.runs}</b> simulated runs converged.</span></p>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug="lloyd" /></dd></div>
@@ -29,7 +44,7 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
         </dl>
         <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
       </div>
-    </header>
+    </section>
 
     <section class="part tile first" aria-labelledby="why-h" data-win="Overview">
       <div class="tb"><span class="t">// 01 · overview</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Overview"><i></i></button></div>

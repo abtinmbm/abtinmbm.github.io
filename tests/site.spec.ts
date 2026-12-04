@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { featured } from '../src/data/projects';
 
-const pages = ['/', '/tour/', '/projects/', '/projects/andon/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/survey-executive/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
+const pages = ['/', '/projects/', '/projects/andon/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/survey-executive/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
 const widths = [320, 390, 768, 1280, 1920];
 
 for (const path of pages) {
@@ -47,135 +47,28 @@ for (const path of pages) {
   });
 }
 
-test('taskbar tabs restore and focus Featured windows', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/projects/');
-  const taskbar = page.getByRole('navigation', { name: 'Project windows' });
-  await expect(taskbar.getByRole('link')).toHaveCount(featured().length);
-  const andon = page.locator('#andon[data-win]');
-  const toggle = andon.locator('[data-min]');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  const tab = taskbar.getByRole('link', { name: 'Andon' });
-  await tab.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(toggle).toBeFocused();
-  await expect(tab).toHaveAttribute('aria-current', 'location');
-});
-
-test('the narrow taskbar fits its shortcuts and clock and the pixel face toggles with the keyboard', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 900 });
-  await page.clock.setFixedTime(new Date('2026-01-01T17:59:00Z'));
-  await page.goto('/');
-  const bar = page.locator('.taskbar');
-  const clock = bar.locator('time');
-  await expect(clock).toHaveText(/12:59/);
-  await expect(bar.getByRole('link', { name: 'Photos' })).toHaveCount(0);
-  await expect(bar.getByRole('link', { name: 'Resume PDF' })).toHaveAttribute('href', /\.pdf$/);
-  const face = bar.getByRole('button', { name: 'Surprise the pixel face' });
-  await expect(face).toHaveAttribute('aria-pressed', 'false');
-  await face.press('Space');
-  await expect(face).toHaveAttribute('aria-pressed', 'true');
-  await expect(face.locator('.gasp')).toBeVisible();
-  await face.press('Space');
-  await expect(face.locator('.smile')).toBeVisible();
-  expect(await bar.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(320);
-});
-
-test('the desktop and Featured projects are readable without JavaScript', async ({ browser }) => {
+test('the homepage and Work page are readable without JavaScript', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/');
   await expect(page.locator('#boot')).toBeHidden();
-  await expect(page.getByRole('navigation', { name: 'Featured projects' }).getByRole('link')).toHaveCount(featured().length);
-  await page.getByRole('link', { name: 'See projects' }).click();
-  await expect(page.getByRole('link', { name: 'Read about Andon' })).toBeVisible();
-  await expect(page.locator('#andon [data-min]')).toBeHidden();
+  for (const p of featured()) await expect(page.getByRole('heading', { name: p.name, level: 2 })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
+  await expect(page.getByRole('list', { name: 'Projects' }).getByRole('link')).toHaveCount(featured().length);
+  await expect(page.getByRole('table', { name: 'Earlier projects' })).toBeVisible();
   await ctx.close();
 });
 
-test('the boot fades into the desktop once, and following a page link uses a view transition', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => {
-    window.addEventListener('pagereveal', (event) => {
-      if (event.viewTransition) document.documentElement.dataset.pageTransition = 'active';
-    });
-  });
-  const start = new Date();
-  await page.clock.install({ time: start });
-  await page.clock.pauseAt(new Date(start.getTime() + 1000));
-  await page.goto('/');
-
-  const boot = page.locator('#boot');
-  await expect(boot).toBeVisible();
-  await page.clock.runFor(1250);
-  await expect(boot).not.toHaveClass(/out/);
-  await page.clock.runFor(750);
-  await expect(boot).toHaveClass(/out/);
-  await page.clock.runFor(250);
-  await expect(boot).toHaveCount(0);
-  await page.clock.resume();
-
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-page-transition', 'active');
-  await expect(boot).toHaveCount(0);
-});
-
-test('WARG windows share the same rows and the Projects map has a keyboard slider', async ({ page }) => {
+test('every project page tells its story in plain sentences and keeps the long read', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/projects/');
-  await page.evaluate(() => document.fonts.ready);
-  const range = page.getByRole('slider', { name: 'Photos in the simulated map' });
-  await range.focus();
-  await page.keyboard.press('End');
-  await expect(range).toHaveAttribute('aria-valuetext', '91 of 91 photos');
-  await expect(page.locator('.hs-frame.on img')).toHaveAttribute('alt', /91 of 91/);
-  for (const selector of ['.h', '.read', '.meta', '.links']) {
-    const [left, right] = await page.locator(`.w-body ${selector}`).evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
-    expect(Math.abs(left - right)).toBeLessThan(1);
+  for (const p of featured()) {
+    await page.goto(p.href!);
+    await expect(page.locator('.told .say')).toHaveCount(3);
+    await expect(page.locator('.told .say').first()).toBeVisible();
+    await expect(page.locator('#data')).toBeAttached();
   }
 });
 
-test('the Projects taskbar follows hover and selection when both WARG windows are visible', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/projects/');
-  const stitcher = page.locator('[data-tab="image-stitcher"]');
-  const lloyd = page.locator('[data-tab="lloyd"]');
-  const highlighted = page.locator('[data-tab].in-view');
-
-  await stitcher.click();
-  await expect(stitcher).toHaveAttribute('aria-current', 'location');
-  await expect(highlighted).toHaveAttribute('data-tab', 'image-stitcher');
-  await page.locator('#lloyd > .tb .t').hover();
-  await expect(highlighted).toHaveAttribute('data-tab', 'lloyd');
-  await page.locator('#image-stitcher > .tb .t').hover();
-  await expect(highlighted).toHaveAttribute('data-tab', 'image-stitcher');
-
-  await lloyd.click();
-  await expect(lloyd).toHaveAttribute('aria-current', 'location');
-  await expect(highlighted).toHaveAttribute('data-tab', 'lloyd');
-  await stitcher.click();
-  await expect(highlighted).toHaveAttribute('data-tab', 'image-stitcher');
-});
-
-test('Home features the projects and hands off to the Projects tab with the demos and Archive', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Featured projects' }).getByRole('link')).toHaveCount(featured().length);
-  await expect(page.getByText(/WARG.*Autonomy subteam.*UW Formula Electric firmware subteam/)).toBeVisible();
-  const mainNav = page.getByRole('navigation', { name: 'Main' });
-  await expect(mainNav.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects/');
-  await page.getByRole('link', { name: 'See projects' }).click();
-  await expect(page).toHaveURL(/\/projects\/$/);
-  await expect(mainNav.getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { name: 'WARG' })).toBeVisible();
-  await expect(page.getByRole('table', { name: 'Earlier projects' })).toBeVisible();
-  await mainNav.getByRole('link', { name: 'About' }).click();
-  await expect(page.getByText(/WARG.*Autonomy subteam.*UW Formula Electric firmware subteam/)).toBeVisible();
-});
 
 test('the Andon replay plays when motion is allowed and can be paused', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -192,58 +85,7 @@ test('the Andon replay plays when motion is allowed and can be paused', async ({
   expect(await now.textContent()).toBe(paused);
 });
 
-test('the demo tour follows Featured order and silences Andon when leaving the slide', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Take the demo tour' }).click();
-  const audio = page.locator('[data-replay] audio');
-  const sound = page.getByRole('button', { name: 'Sound', exact: true });
-  const next = page.getByRole('button', { name: 'Next demo' });
-  await expect(page.getByRole('heading', { name: 'Can a fan tell you it’s failing?' })).toBeVisible();
-  await expect(sound).toHaveAttribute('aria-pressed', 'false');
-  await expect(audio).toHaveJSProperty('muted', true);
-  await expect(audio).toHaveJSProperty('paused', true);
-  await page.getByRole('button', { name: 'Jump to fault' }).click();
-  await sound.click();
-  await expect(sound).toHaveAttribute('aria-pressed', 'true');
-  await expect(audio).toHaveJSProperty('paused', false);
-  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(115);
-  const range = page.getByRole('slider', { name: 'Replay time' });
-  await expect.poll(async () => {
-    const playhead = await range.evaluate((el: HTMLInputElement) => el.valueAsNumber);
-    const playback = await audio.evaluate((el: HTMLAudioElement) => el.currentTime);
-    return Math.abs(playhead - playback);
-  }).toBeLessThan(0.5);
-  await next.click();
-  await expect(audio).toHaveJSProperty('paused', true);
-  await expect(page.getByRole('heading', { name: 'How do you know the whole field was photographed?' })).toBeVisible();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('heading', { name: 'How do scattered photos become one map?' })).toBeVisible();
-  await next.click();
-  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
-  await next.click();
-  await expect(page.getByRole('heading', { name: 'Can a wrist sensor coach a curl?' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Finish tour' })).toBeFocused();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page).toHaveURL(/#demo-lloyd$/);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'How do drones spread out evenly?' })).toBeVisible();
-});
-
-test('the demo tour shows each project and its full write-up link without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const page = await context.newPage();
-    await page.goto('/tour/');
-    for (const project of featured()) {
-      await expect(page.getByRole('link', { name: `Read about ${project.name}` })).toBeVisible();
-    }
-  } finally {
-    await context.close();
-  }
-});
-
-for (const path of ['/tour/', '/projects/andon/']) {
+for (const path of ['/projects/andon/']) {
   test(`${path} can seek with sound on and preserves sound on pause and resume`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);

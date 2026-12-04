@@ -1,7 +1,7 @@
 // Downloads the site's fonts into public/fonts/ before a build. They are not committed:
-// - Satoshi comes from Fontshare (ITF Free Font License: self-hosting on this site is fine,
+// - General Sans comes from Fontshare (ITF Free Font License: self-hosting on this site is fine,
 //   redistributing the files through a public repository is not).
-// - Departure Mono (SIL Open Font License) comes from its public repository.
+// - Geist Mono (SIL Open Font License) comes from its npm package on jsDelivr.
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
 
@@ -10,7 +10,7 @@ const exists = async (u) => access(u).then(() => true, () => false);
 await mkdir(out, { recursive: true });
 
 // Fontshare families: zip download, take the web variable font.
-const fontshare = { satoshi: ['Satoshi-Variable.woff2'] };
+const fontshare = { 'general-sans': ['GeneralSans-Regular.woff2', 'GeneralSans-Medium.woff2'] };
 for (const [family, files] of Object.entries(fontshare)) {
   const have = await Promise.all(files.map((f) => exists(new URL(f, out))));
   if (have.every(Boolean)) continue;
@@ -27,7 +27,7 @@ for (const [family, files] of Object.entries(fontshare)) {
 
 // Single files by URL, pinned to a release.
 const direct = {
-  'DepartureMono-Regular.woff2': 'https://cdn.jsdelivr.net/gh/rektdeckard/departure-mono@v1.500/public/assets/DepartureMono-Regular.woff2',
+  'GeistMono-Regular.woff2': 'https://cdn.jsdelivr.net/npm/geist@1.9.2/dist/fonts/geist-mono/GeistMono-Regular.woff2',
 };
 for (const [f, url] of Object.entries(direct)) {
   if (await exists(new URL(f, out))) continue;

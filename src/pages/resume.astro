@@ -198,10 +198,10 @@ const skills = [
 </script>
 
 <style>
-  .cv { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 14px; align-items: start; max-width: 1180px; padding-bottom: var(--s6); }
-  .cv-side { position: sticky; top: 56px; }
+  .cv { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 14px 40px; align-items: start; max-width: 1280px; margin-inline: auto; padding: 20vh var(--pad) var(--s9); }
+  .cv-side { position: sticky; top: 96px; }
   .cv-side :global(.resume-details), .cv-main :global(.cv-section) { display: grid; gap: var(--s5); }
-  h1 { font-size: clamp(36px, 4vw, 60px); line-height: 1; letter-spacing: -0.03em; }
+  h1 { font-size: clamp(48px, 5.6vw, 96px); line-height: .9; letter-spacing: -0.05em; }
   .who { line-height: 1.5; }
   .get { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .reach { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); font-size: 15px; }
@@ -216,7 +216,7 @@ const skills = [
   .view-pdf :global(.pdf-preview) { display: grid; gap: var(--s4); }
   .sheet { display: block; }
   .sheet :global(img) { width: 100%; height: auto; }
-  h2 { font: 400 var(--t-h3)/1.25 var(--mono); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+  h2 { font: 500 var(--t-h3)/1.2 var(--sans); letter-spacing: -0.01em; padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
   .entry { display: grid; gap: 4px; }
   .entry + .entry { margin-top: var(--s4); }
   .e-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px var(--s5); }
