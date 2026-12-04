@@ -350,7 +350,7 @@ test('the survey replay shows the finished survey when motion is reduced, and re
   const fig = page.locator('[data-survey]').first();
   await expect(fig.locator('.sv-states [aria-current]')).toHaveText('Complete');
   await expect(fig.locator('.sv-read').first()).toContainText('100.0%');
-  await expect(fig.locator('.sv-read').nth(1)).toContainText('60 / 60');
+  await expect(fig.locator('.sv-read').nth(1)).toContainText('59 / 60');
   await expect(fig.getByRole('button', { name: 'Replay the survey' })).toBeHidden();
   await expect(page.getByText(/simulated/i).first()).toBeVisible();
 
@@ -376,4 +376,17 @@ test('the tilt slider steps through the six recorded tilts', async ({ page }) =>
   await page.keyboard.press('Home');
   await expect(fig.locator('.lab.counts')).toHaveText('The whole photo counts');
   await expect(fig.locator('.lab.lost')).toBeHidden();
+});
+
+test('the Lloyd playground adds drones and the survey playground reacts to a lost drone', async ({ page }) => {
+  await page.goto('/projects/lloyd/');
+  await page.locator('#try').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-lloyd-play] [data-out]')).toContainText('10 drones');
+  await page.getByRole('button', { name: 'Add one drone' }).click();
+  await expect(page.locator('[data-lloyd-play] [data-out]')).toContainText('11 drones');
+  await page.goto('/projects/survey-executive/');
+  await page.locator('#try').scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Shut off drone-02' }).click();
+  await expect(page.locator('[data-survey-play] [data-out]')).toContainText('2 of 3 drones flying');
+  await expect(page.locator('[data-survey-play] [data-say]')).toContainText('drone-02 shut off');
 });

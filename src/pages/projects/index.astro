@@ -70,7 +70,8 @@ const who = (p: Project) => (p.team === 'warg' ? 'Waterloo Aerial Robotics Group
   .meta { grid-column: 7 / 12; grid-row: 2; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 12px/1.5 var(--mono); color: var(--g4); }
   .arr { grid-column: 12; justify-self: end; font-size: 24px; color: var(--g3); transition: color .2s, transform .3s cubic-bezier(.2,.7,.2,1); }
   .index a:hover .nm { transform: translateX(14px); }
-  .index a:hover .arr { color: var(--fg); transform: translateX(6px); }
+  .index a:hover .arr { color: var(--sig); transform: translateX(6px); }
+  .index a:hover .n { color: var(--sig); }
 
   #archive { grid-column: 1 / 13; margin-top: 18vh; scroll-margin-top: 90px; }
   h2 { font-size: var(--t-h2); letter-spacing: -0.03em; }

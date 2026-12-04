@@ -236,23 +236,24 @@ export const lloyd = {
 };
 
 export const survey = {
-  // All simulated. Survey executive, UWARG/autonomy-monorepo PR #283 (issue #278), head 13278ff, in review.
-  // Source: docs/02_PROJECTS.md "Survey Executive", from the 2026-11-28 handoff. The first six come from a private
-  // script that reruns the three end-to-end scenarios (figures-output-2026-11-28.txt); counts identical on two runs.
-  // End-to-end tests, tests/integration/test_survey_executive.py on 13278ff.
+  // All simulated. Survey executive, UWARG/autonomy-monorepo PR #283 (issue #278), head 2010831, in review.
+  // Source: docs/02_PROJECTS.md "Survey Executive", from the 2026-12-01 rerun. The first six come from a private
+  // script that reruns the three end-to-end scenarios (figures-output-2026-12-01.txt).
+  // End-to-end tests, tests/integration/test_survey_executive.py on 2010831.
   drones: '3',
   // Nominal e2e run: 48/48 missions, 0 reshoot rounds, 100% covered.
   missions: '48',
-  // E2e run with drone-02 killed after 3 of its missions: 9 taken over by the other two, 48/48, 100% covered.
-  handedOver: '9',
+  // E2e run with drone-02 killed after 3 of its missions: 8 of its queued missions taken over by the other two;
+  // the leg it was flying stays held with it, so 47/48 flown, still 100% covered.
+  handedOver: '8',
   // E2e run where every first-round photo from drone-01 is rejected: 24 rejected, 1 reshoot round of 12 missions,
   // 60/60, 100% covered.
   rejectedPhotos: '24',
   reshootMissions: '12',
   // Nominal, drone killed, photos rejected: all end COMPLETE and 100% covered.
   scenarios: '3 of 3',
-  // 226 unit + 12 integration tests for #278 at 13278ff.
-  tests: '238',
+  // 291 unit + 13 integration tests for #278 at 2010831.
+  tests: '304',
   // A photo pitched 60° at the planned 28.56 m claims 228.7× the ground of a level photo (272,043 m² vs 1,190 m²),
   // far edge 654 m away; the GSD cut keeps 410 m² of it.
   tiltRatio: '228.7×',

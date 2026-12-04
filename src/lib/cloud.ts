@@ -8,6 +8,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 
 export interface Buf { N: number; x: Float32Array; y: Float32Array; z: Float32Array; l: Float32Array; s: Uint8Array }
 export const buf = (N: number): Buf => ({ N, x: new Float32Array(N), y: new Float32Array(N), z: new Float32Array(N), l: new Float32Array(N), s: new Uint8Array(N) });
+/** A label pinned to a point in the scene; it turns with the cloud. */
+export interface Label { x: number; y: number; z: number; t: string; sig?: boolean; align?: CanvasTextAlign; tick?: boolean }
 export interface Cam { yaw: number; pitch: number; dist: number; zoom: number; cx: number; cy: number }
 
 export class Cloud {
@@ -19,6 +21,8 @@ export class Cloud {
   dpr = 1; dragging = false;
   private bins: number[][] = [];
   private sigBin: number[] = [];
+  private red: number[][] = [];
+  labels: Label[] = []; labelAlpha = 0;
 
   constructor(canvas: HTMLCanvasElement, opts: { N?: number; size?: number; surface?: EventTarget; skip?: string } = {}) {
     this.c = canvas; this.g = canvas.getContext('2d')!;
@@ -65,6 +69,8 @@ export class Cloud {
     if (!this.bins.length) for (let b = 0; b <= L; b++) this.bins.push([]);
     for (const b of this.bins) b.length = 0;
     this.sigBin.length = 0;
+    if (!this.red.length) for (let b = 0; b <= L; b++) this.red.push([]);
+    for (const b of this.red) b.length = 0;
     const m = this.m, ptr = this.ptr, R = 110 * dpr, R2 = R * R;
     for (let i = 0; i < N; i++) {
       const k = m <= 0 ? 0 : m >= 1 ? 1 : ease(clamp(m * 1.6 - stag[i] * 0.6));
@@ -82,7 +88,8 @@ export class Cloud {
         if (d2 < R2) { const q = 1 - Math.sqrt(d2) / R, e = q * q; py -= e * 26 * dpr; px += dx * e * 0.18; l = Math.min(1, l + e * 0.55); }
       }
       const sz = Math.max(dpr * 0.8, this.size * dpr * f * (0.55 + l * 0.7));
-      if (sig) { this.sigBin.push(px, py, sz); continue; }
+      if (sig === 1) { this.sigBin.push(px, py, sz); continue; }
+      if (sig === 2) { this.red[Math.min(L, Math.round(l * L))].push(px, py, sz); continue; }
       this.bins[Math.min(L, Math.round(l * L))].push(px, py, sz);
     }
     for (let b = 1; b <= L; b++) {
@@ -90,6 +97,27 @@ export class Cloud {
       const v = Math.round(lerp(46, 245, (b - 1) / (L - 1)));
       g.fillStyle = `rgb(${v},${v},${v})`;
       for (let j = 0; j < arr.length; j += 3) g.fillRect(arr[j], arr[j + 1], arr[j + 2], arr[j + 2]);
+    }
+    for (let b = 1; b <= L; b++) {
+      const arr = this.red[b]; if (!arr.length) continue;
+      const k = (b - 1) / (L - 1);
+      g.fillStyle = `rgb(${Math.round(lerp(70, 255, k))},${Math.round(lerp(14, 72, k))},${Math.round(lerp(10, 58, k))})`;
+      for (let j = 0; j < arr.length; j += 3) g.fillRect(arr[j], arr[j + 1], arr[j + 2], arr[j + 2]);
+    }
+    if (this.labels.length && this.labelAlpha > 0.01) {
+      g.save(); g.globalAlpha = this.labelAlpha; g.font = `${11 * dpr}px "Geist Mono", ui-monospace, monospace`; g.textBaseline = 'middle';
+      for (const lb of this.labels) {
+        const x1 = lb.x * cy - lb.z * sy, z1 = lb.x * sy + lb.z * cy;
+        const y2 = lb.y * cp - z1 * sp, z2 = lb.y * sp + z1 * cp, f = D / (D - z2);
+        if (f <= 0) continue;
+        const px = ox + x1 * f * scale, py = oy - y2 * f * scale;
+        g.fillStyle = lb.sig ? SIGNAL : '#8e8e8e'; g.strokeStyle = g.fillStyle;
+        if (lb.tick) { g.fillRect(px - dpr, py - dpr, 2 * dpr, 2 * dpr); }
+        g.textAlign = lb.align ?? 'left';
+        const dx = (lb.align === 'right' ? -8 : lb.align === 'center' ? 0 : 8) * dpr;
+        g.fillText(lb.t, px + dx, py + (lb.align === 'center' ? 14 * dpr : 0));
+      }
+      g.restore();
     }
     if (this.sigBin.length) {
       g.fillStyle = SIGNAL; const a = this.sigBin;
@@ -125,7 +153,8 @@ function specSampler(spec: Spec) {
 }
 
 /** Andon: the real spectrogram as a terrain. Time left to right, low bands at the front. */
-export function ridge(o: Buf, spec: Spec, playhead = -1) {
+export const BAND: [number, number] = [0.079, 0.327]; // 250 Hz and 1 kHz on the 48-band mel axis (50 Hz-8 kHz)
+export function ridge(o: Buf, spec: Spec, playhead = -1, band = 0) {
   const at = specSampler(spec), uv = grid(o.N, 2.8), T = spec.cols;
   for (let i = 0; i < o.N; i++) {
     const [u, v] = uv(i);
@@ -133,9 +162,12 @@ export function ridge(o: Buf, spec: Spec, playhead = -1) {
     o.x[i] = (u * 2 - 1) * 1.35; o.z[i] = (0.5 - v) * 0.95; o.y[i] = h * 0.62 - 0.3;
     let l = 0.16 + h * 0.84;
     const ti = u * (T - 1);
-    if (playhead >= 0 && Math.abs(ti - playhead) < 0.7) l = Math.max(l, 0.95);
+    const inBand = v >= BAND[0] - 0.01 && v <= BAND[1] + 0.01;
+    if (band > 0) l = inBand ? Math.min(1, l + band * 0.25) : l * (1 - band * 0.7);
+    const head = playhead >= 0 && Math.abs(ti - playhead) < 0.7;
+    if (head) l = Math.max(l, 0.95);
     o.l[i] = l;
-    o.s[i] = Math.abs(ti - spec.split) < 0.5 && v < 0.03 ? 1 : 0;
+    o.s[i] = head ? 0 : ti >= spec.split - 0.5 ? 2 : 0;
   }
 }
 
