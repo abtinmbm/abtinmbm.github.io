@@ -111,7 +111,9 @@ const status = (p: Project) => statusText[p.status];
     <a class="mail" href="mailto:aryanpourabtin@gmail.com" data-copy="aryanpourabtin@gmail.com">aryanpourabtin@gmail.com<span class="copied-note"> · copied</span></a>
     <p class="links"><a href="https://github.com/abtinmbm">GitHub</a> <a href="https://www.linkedin.com/in/abtin-aryanpour">LinkedIn</a> <a href="/resume/">Resume</a> <a href="/projects/#archive">Earlier work</a></p>
     <figure class="me">
-      <Picture src={portrait} formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" alt="Abtin Aryanpour at a formal event, in glasses and a black suit, pointing at the camera." />
+      <Picture src={portrait} formats={['avif', 'webp']} widths={[160, 320, 480, 640, 800, 960, 1160]}
+        sizes="(max-width: 820px) 160px, calc(25vw - 24px)" quality={90}
+        loading="lazy" alt="Abtin Aryanpour at a formal event, in glasses and a black suit, pointing at the camera." />
     </figure>
     <p class="teams">I’m on the Autonomy subteam of the Waterloo Aerial Robotics Group and the firmware subteam of UW Formula Electric. Click the address to copy it.</p>
   </section>
