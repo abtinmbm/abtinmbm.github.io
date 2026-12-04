@@ -1,11 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Win from '../components/Win.astro';
-import Icon from '../components/Icon.astro';
-import { projects, featured, statusText } from '../data/projects';
+import portrait from '../assets/photos/abtin-portrait.jpg';
+import { featured, statusText, type Project } from '../data/projects';
+import { andon, survey, stitcher, lloyd, dose } from '../data/metrics';
 
-const p = (slug: string) => projects.find((x) => x.slug === slug)!;
-const dot = (slug: string) => p(slug).status.replace(' ', '-');
 const work = featured();
 const person = {
   '@context': 'https://schema.org',
@@ -21,93 +20,154 @@ const person = {
   ],
   sameAs: ['https://github.com/abtinmbm', 'https://www.linkedin.com/in/abtin-aryanpour'],
 };
+
+// What each chapter says. The scene key picks the point cloud; every number comes from metrics.ts.
+const chapters: Record<string, { scene: string; line: string; facts: [string, string][]; when: string }> = {
+  andon: {
+    scene: 'andon',
+    line: 'Learns what a healthy machine sounds like. On a Raspberry Pi Pico 2, it hears a fault in a real fan and cuts the power by itself.',
+    facts: [
+      [andon.sunonStopsPerFault, 'Power cuts in the Sunon fan’s intake-obstruction trials'],
+      [andon.meanAuc, `Mean AUC on the held-out DCASE 2020 set, against ${andon.baselineAuc} for the challenge baseline`],
+    ],
+    when: 'October–December 2026. Python, PyTorch, C on the Pico SDK',
+  },
+  'survey-executive': {
+    scene: 'survey',
+    line: 'Runs a whole multi-drone mapping survey, from a field boundary to a fully covered map, and checks the field is really covered.',
+    facts: [
+      [survey.scenarios, 'Simulated scenarios ended complete and 100% covered, including a lost drone and rejected photos'],
+      [survey.tests, 'Tests, unit and integration'],
+    ],
+    when: 'Opened November 28, 2026, for the Waterloo Aerial Robotics Group',
+  },
+  'image-stitcher': {
+    scene: 'stitcher',
+    line: 'Merges out-of-order, GPS-tagged photos from several drones into one top-down map. Built for the Waterloo Aerial Robotics Group.',
+    facts: [
+      [stitcher.missions, 'Simulated missions formed one connected map, at 1 m and 3 m GPS error'],
+      [stitcher.alignment, 'Photo-to-photo alignment on average, simulated'],
+    ],
+    when: 'October–November 2026. Python, PyTorch, OpenCV',
+  },
+  lloyd: {
+    scene: 'lloyd',
+    line: 'Finds positions that spread a drone swarm evenly across a field. Each drone moves to the middle of the area closest to it, again and again.',
+    facts: [
+      [`${lloyd.cvStart} → ${lloyd.cvEnd}`, 'Median spacing unevenness, bunched start to finish; 0 is perfectly even. Simulated'],
+      [lloyd.runs, 'Simulated runs converged'],
+    ],
+    when: 'November 2026, for the Waterloo Aerial Robotics Group',
+  },
+  'dose-coach': {
+    scene: 'dose',
+    line: 'A handheld coach for a rehab exercise class. A wrist sensor judges the height and speed of every bicep curl.',
+    facts: [
+      [dose.repsSorted, `Test reps sorted correctly, from ${dose.testers} people`],
+      [dose.failureTests, 'Injected failures handled with 0 resets'],
+    ],
+    when: 'November 2026. A four-person course project; I wrote the firmware and built the board',
+  },
+};
+const status = (p: Project) => statusText[p.status];
 ---
 <Base
   title="Abtin Aryanpour, Computer Engineering at Waterloo"
-  description="First-year Computer Engineering student at the University of Waterloo. Looking for a co‑op, May to August 2027."
+  description="First-year Computer Engineering student at the University of Waterloo who builds real systems, from software down to firmware. Looking for a co‑op, May to August 2027."
   current="home"
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
-  <div class="tiles">
-    <Win title="abtin.aryanpour" name="About" id="hello" class="w-name" labelledby="hero-name">
-      <h1 id="hero-name" class="big">Abtin Aryanpour</h1>
-      <p class="lede">I’m a first-year Computer Engineering student at the University of Waterloo. I like learning by building projects, and I’m always looking for something new to try.</p>
-      <p class="teams">I’m on the Waterloo Aerial Robotics Group (WARG) Autonomy subteam and the UW Formula Electric firmware subteam.</p>
-      <div class="seek"><span class="lbl sunken">Looking for a co&#8209;op, May to August 2027</span><a class="btn go" href="/tour/">Take the demo tour</a><a class="btn" href="/projects/">See projects</a></div>
-    </Win>
 
-    <Win title={`Featured — ${work.length} projects`} name="Featured" id="work" as="nav" class="w-index" label="Featured projects" bare>
-      <ol class="index">
-        {work.map((x, i) => (
-          <li><a href={x.href ?? `/projects/#${x.slug}`}>
-            <span class="n">{String(i + 1).padStart(2, '0')}</span>
-            <span class="nm">{x.name}</span>
-            <span class="ln">{x.line}</span>
-            <span class="st"><i class:list={['dot', dot(x.slug)]}></i>{statusText[x.status]}</span>
-          </a></li>
-        ))}
-      </ol>
-    </Win>
+  <section class="hero" data-scene="andon" data-view="hero" aria-labelledby="hero-name">
+    <canvas class="mini" aria-hidden="true"></canvas>
+    <h1 id="hero-name" data-split="chars">Abtin Aryanpour</h1>
+    <p class="lede">I build real systems, from software down to firmware. First-year Computer Engineering at the University of Waterloo, looking for a co&#8209;op from May to August 2027.</p>
+    <p class="cap">A Sunon 40&nbsp;mm fan, recorded for Andon. 10&nbsp;s of normal running, then 10&nbsp;s with a card over a third of the intake <b aria-label="(marked)">▲</b>. Each point is one moment of one of 48 frequency bands, 0–8&nbsp;kHz; height is loudness. <span class="hint">Drag to turn it.</span></p>
+  </section>
 
-    <div class="sec" id="contact"><h2>Contact</h2><p>Looking for a co&#8209;op, May to August 2027.</p></div>
-    <Win title="email" name="Email" id="email-win" class="w-mail" label="Email">
-      <a class="mail sunken" href="mailto:aryanpourabtin@gmail.com" data-copy="aryanpourabtin@gmail.com">aryanpourabtin@gmail.com<span class="hint"><span class="c-copy"><Icon name="copy" /> Click to copy</span><span class="c-done"><Icon name="check" /> Copied to clipboard</span></span></a>
-      <p class="alt"><a href="mailto:aryanpourabtin@gmail.com">Open in your mail app</a></p>
-    </Win>
-    <Win title="elsewhere" name="Elsewhere" id="links-win" class="w-links" inClass="links-in" label="Elsewhere">
-      <a class="btn" href="https://github.com/abtinmbm"><span><Icon name="github" /> GitHub</span><span aria-hidden="true">→</span></a>
-      <a class="btn" href="https://www.linkedin.com/in/abtin-aryanpour"><span><Icon name="linkedin" /> LinkedIn</span><span aria-hidden="true">→</span></a>
-      <a class="btn" href="/resume/"><span><Icon name="file" /> Resume</span><span aria-hidden="true">→</span></a>
-    </Win>
+  <div id="work">
+    {work.map((p) => {
+      const c = chapters[p.slug];
+      return (
+        <section class="ch" data-scene={c.scene} data-view="chapter" aria-labelledby={`ch-${p.slug}`}>
+          <div class="txt">
+            <canvas class="mini" aria-hidden="true"></canvas>
+            <h2 id={`ch-${p.slug}`} data-split="words">{p.name}</h2>
+            <p class="line">{c.line}</p>
+            <dl>
+              {c.facts.map(([n, l]) => <><dt>{n}</dt><dd>{l}</dd></>)}
+              <dt>{status(p)}</dt><dd>{c.when}</dd>
+            </dl>
+            <a class="go" href={p.href}>Read the project <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="live" aria-hidden="true" data-live></p>
+        </section>
+      );
+    })}
   </div>
+
+  <section class="contact calm" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h" data-split="words">Looking for a co&#8209;op, May to August&nbsp;2027.</h2>
+    <a class="mail" href="mailto:aryanpourabtin@gmail.com" data-copy="aryanpourabtin@gmail.com">aryanpourabtin@gmail.com<span class="copied-note"> · copied</span></a>
+    <p class="links"><a href="https://github.com/abtinmbm">GitHub</a> <a href="https://www.linkedin.com/in/abtin-aryanpour">LinkedIn</a> <a href="/resume/">Resume</a> <a href="/projects/#archive">Earlier work</a></p>
+    <figure class="me">
+      <Picture src={portrait} formats={['avif', 'webp']} widths={[240, 480]} sizes="240px" alt="Abtin Aryanpour at a formal event, in glasses and a black suit, pointing at the camera." />
+    </figure>
+    <p class="teams">I’m on the Autonomy subteam of the Waterloo Aerial Robotics Group and the firmware subteam of UW Formula Electric. Click the address to copy it.</p>
+  </section>
 </Base>
 
 <style>
-  .tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; align-content: start; }
-  .tiles > :global(.sec) { grid-column: 1 / -1; }
+  .hero { height: 100vh; min-height: 640px; display: grid; grid-template-columns: repeat(12, 1fr); padding: 0 var(--pad) 28px; align-content: end; cursor: grab; }
+  .hero h1 { grid-column: 1 / 8; font-size: clamp(46px, 6.4vw, 108px); line-height: .92; letter-spacing: -0.04em; }
+  .hero .lede { grid-column: 1 / 6; margin-top: 22px; font-size: var(--t-lead); line-height: 1.42; color: var(--g5); max-width: 36ch; }
+  .hero .cap { grid-column: 9 / 13; align-self: end; font: 12px/1.5 var(--mono); color: var(--g4); }
+  .cap b { color: var(--sig); font-weight: 400; }
+  .hint { color: var(--g5); }
 
-  .w-name { grid-column: 1 / -1; }
-  .w-name :global(.in) { padding: 34px 32px 30px; display: grid; gap: 26px; }
-  .big { font: 400 clamp(42px, 7.8vw, 108px)/0.95 var(--mono); letter-spacing: -0.03em; text-wrap: wrap; }
-  .lede { font-size: var(--t-lead); line-height: 1.45; max-width: 56ch; }
-  .teams { max-width: 68ch; }
-  .seek { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .seek .lbl { font: 400 15px var(--mono); padding: 10px 14px; }
+  .ch { min-height: 150vh; display: grid; grid-template-columns: repeat(12, 1fr); padding: 0 var(--pad); position: relative; cursor: grab; }
+  .ch .txt { grid-column: 1 / 5; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-right: 2vw; cursor: auto; }
+  .ch h2 { font-size: clamp(34px, 3.4vw, 56px); line-height: 1; letter-spacing: -0.03em; }
+  .ch .line { margin-top: 18px; font-size: 19px; line-height: 1.45; color: var(--g5); max-width: 34ch; }
+  .ch dl { margin: 28px 0 0; display: grid; grid-template-columns: auto 1fr; column-gap: 2.2ch; border-top: 1px solid var(--line); }
+  .ch dl > :global(*) { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ch :global(dt) { font: 13px/1.5 var(--mono); color: var(--g4); padding-right: 2ch; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ch :global(dd) { font-size: 15px; line-height: 1.45; color: var(--g5); }
+  .go { margin-top: 26px; font-weight: 500; display: inline-flex; gap: .5em; align-self: flex-start; text-decoration: none; border-bottom: 1px solid var(--g3); padding-bottom: 2px; transition: border-color .15s; }
+  .go:hover { border-color: var(--fg); }
+  .live { position: absolute; right: var(--pad); bottom: 28px; font: 12px/1.5 var(--mono); color: var(--g4); text-align: right; font-variant-numeric: tabular-nums; }
+  .mini { display: none; }
 
-  .w-index { grid-column: 1 / -1; }
-  .index { list-style: none; margin: 0; padding: 3px; }
-  .index a { display: grid; grid-template-columns: 64px minmax(0, 2.2fr) minmax(0, 4.4fr) 130px; gap: 18px; align-items: baseline; padding: 14px 18px; text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .index li:last-child a { border-bottom: 0; }
-  .index a:hover, .index a:focus-visible { background: var(--fg); color: var(--panel); }
-  .index a:hover .st, .index a:focus-visible .st, .index a:hover .n, .index a:focus-visible .n { color: inherit; }
-  .index .n { font: 400 15px var(--mono); color: var(--accent); }
-  .index .nm { font: 400 30px/1 var(--mono); }
-  .index .ln { font-size: 16px; }
-  .index .st { font: 400 14px var(--mono); color: var(--mute); display: flex; align-items: center; gap: 8px; justify-self: end; white-space: nowrap; }
+  .contact { position: relative; z-index: 3; background: #000; margin-top: 30vh; padding: 18vh var(--pad) 12vh; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; border-top: 1px solid var(--line); }
+  .contact h2 { grid-column: 1 / 9; font-size: clamp(40px, 5.4vw, 92px); line-height: .95; letter-spacing: -0.04em; }
+  .mail { grid-column: 1 / 9; margin-top: 44px; font-size: clamp(22px, 2.4vw, 38px); letter-spacing: -0.02em; justify-self: start; text-underline-offset: 0.18em; }
+  .links { grid-column: 1 / 9; margin-top: 28px; display: flex; gap: 24px; flex-wrap: wrap; color: var(--g5); }
+  .me { grid-column: 10 / 13; grid-row: 1 / 4; margin: 0; align-self: start; }
+  .me :global(img) { width: 100%; height: auto; }
+  .teams { grid-column: 1 / 7; margin-top: 64px; color: var(--g4); font-size: 15px; }
 
-  .w-mail { grid-column: 1 / span 8; }
-  .w-links { grid-column: 9 / span 4; }
-  .mail { display: block; text-decoration: none; padding: 26px 24px; font: 400 clamp(24px, 3.2vw, 50px)/1.1 var(--mono); overflow-wrap: anywhere; }
-  .mail .hint { display: flex; font: 450 15px var(--text); color: var(--mute); margin-top: 10px; }
-  .mail .hint span { display: inline-flex; align-items: center; gap: 6px; }
-  .mail .c-done { display: none !important; color: var(--accent); }
-  .mail:global(.copied) .c-done { display: inline-flex !important; }
-  .mail:global(.copied) .c-copy { display: none !important; }
-  .alt { margin-top: 12px; font-size: 14px; }
-  .w-links :global(.links-in) { display: grid; gap: 10px; align-content: start; }
-  .w-links .btn { justify-content: space-between; }
-  .w-links .btn span { display: inline-flex; align-items: center; gap: 8px; }
-
-  @media (max-width: 900px) {
-    .tiles > :global(*) { grid-column: 1 / -1 !important; }
-    .w-name :global(.in) { padding: 22px 18px; }
-    .index a { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 9px; padding: 14px 12px; }
-    .index .ln { grid-column: 2 / -1; }
-    .index .st { grid-row: 1; grid-column: 3; }
-    .index .nm { font-size: 24px; }
-
+  :global(.is-stacked) .mini { display: block; height: 62vw; max-height: 520px; }
+  @media (min-width: 821px) {
+    :global(.is-stacked) .hero .mini { position: absolute; inset: 80px 0 auto; height: 60vh; max-height: none; }
+    :global(.is-stacked) .ch { min-height: 0; }
+    :global(.is-stacked) .ch .txt { grid-column: 1 / 13; position: static; height: auto; padding: 14vh 0 4vh; }
+    :global(.is-stacked) .ch .mini { height: 52vh; margin-bottom: 32px; }
+    :global(.is-stacked) .live { position: static; grid-column: 1 / 13; text-align: left; }
   }
-  @media (max-width: 359px) {
-    .index .st { grid-row: auto; grid-column: 2 / -1; justify-self: start; }
+  @media (max-width: 820px) {
+    .hero { height: auto; min-height: 0; padding-top: 96px; grid-template-columns: 1fr; position: relative; }
+    .hero .mini { height: 92vw; margin: 0 calc(-1 * var(--pad)); width: 100vw; }
+    .hero h1, .hero .lede, .hero .cap { grid-column: 1; }
+    .hero h1 { font-size: 15vw; margin-top: 8px; }
+    .hero .cap { margin-top: 22px; }
+    .hint { display: none; }
+    .ch { min-height: 0; grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 24px; border-top: 1px solid var(--line); margin-top: 40px; }
+    .ch .txt { grid-column: 1; position: static; height: auto; padding: 0; }
+    .ch .mini { margin: 0 0 24px; }
+    .live { position: static; text-align: left; margin-top: 10px; }
+    .contact { grid-template-columns: 1fr; margin-top: 64px; padding-top: 72px; }
+    .contact > * { grid-column: 1 !important; }
+    .me { grid-row: auto; width: 160px; margin-top: 40px; }
+    .mail { font-size: 21px; word-break: break-all; }
   }
 </style>

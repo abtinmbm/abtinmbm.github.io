@@ -11,7 +11,7 @@ import blurGauss from '../../assets/stitcher/extra/blur-gauss07.webp';
 import blurMotion from '../../assets/stitcher/extra/blur-motion5.webp';
 import Bars from '../../components/Bars.astro';
 import { stitcher } from '../../data/metrics';
-import { projects } from '../../data/projects';
+import { projects, statusText } from '../../data/projects';
 import '../../styles/project.css';
 import s20 from '../../assets/stitcher/stages/stage-20.webp';
 import s40 from '../../assets/stitcher/stages/stage-40.webp';
@@ -43,11 +43,26 @@ const first = 0;
   project="image-stitcher"
 >
   <article class="proj">
-    <header class="top tile" data-win="Image Stitcher" id="top-win">
-      <div class="tb"><span class="t">image-stitcher — readme</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Image Stitcher"><i></i></button></div>
-      <div class="top-in in">
-        <h1 class="display">Image Stitcher</h1>
+    <header class="phead" data-scene="stitcher" data-view="head" id="top">
+      <canvas class="mini" aria-hidden="true"></canvas>
+      <p class="pstat">{statusText[p.status]} · October–November 2026 · Waterloo Aerial Robotics Group</p>
+        <h1 data-split="chars">Image Stitcher</h1>
         <p class="lead">Combines shuffled photos from several drones into one top-down map, using GPS coordinates to place it on Earth.</p>
+    </header>
+
+    <section class="told" data-scene="stitcher" data-view="told" aria-label="The project in three steps">
+      <div class="stage">
+        <canvas class="mini" aria-hidden="true"></canvas>
+        <p class="say">Three simulated drones fly back and forth over a field. Their photos reach the ground laptop out of order.</p>
+        <p class="say">GPS says which photos should overlap, yaw turns each one north-up, and image matching lines them up.</p>
+        <p class="say">All the GPS readings together place the finished map on the Earth. In 10 of 10 simulated missions it formed one connected map.</p>
+        <p class="src">Simulated mission: the five maps saved at 20, 40, 60, 80 and 91 photos, each placed by its GPS corners. Drag to turn it.</p>
+        <p class="live" aria-hidden="true" data-live></p>
+      </div>
+    </section>
+
+    <section class="summary calm" aria-label="Summary">
+      <div class="top-in">
         <p class="key"><span class="key-n">{stitcher.missions}</span><span class="key-l">simulated missions built one connected map, with photos lined up to <b>{stitcher.alignment}</b> on average. Tested in simulation only.</span></p>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug="image-stitcher" /> November 18, 2026, after four rounds of review.</dd></div>
@@ -56,7 +71,7 @@ const first = 0;
         </dl>
         <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
       </div>
-    </header>
+    </section>
 
     <section class="part tile first" aria-labelledby="why-h" data-win="Overview">
       <div class="tb"><span class="t">// 01 · overview</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Overview"><i></i></button></div>

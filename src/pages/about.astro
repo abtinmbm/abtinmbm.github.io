@@ -13,7 +13,7 @@ import { awards } from '../data/metrics';
   <article class="about">
     <Win title="About — Abtin Aryanpour" name="About" class="bio" inClass="bio-in" labelledby="about-h">
       <div class="bio-copy">
-      <h1 id="about-h" class="display">About</h1>
+      <h1 id="about-h" class="display" data-split="chars">About</h1>
       <p class="lead">I’m in my first term of Computer Engineering at the University of Waterloo, in the co&#8209;op program, and I’m looking for a co&#8209;op from May to August 2027.</p>
       </div>
       <Picture pictureAttributes={{ class: 'about-photo sunken' }} src={portrait} alt="Abtin at a formal event in a suit and bow tie, pointing at the camera" widths={[400, 640, 900]} sizes="(max-width: 900px) 14rem, 16rem" formats={['avif', 'webp']} loading="eager" fetchpriority="high" />
@@ -58,18 +58,18 @@ import { awards } from '../data/metrics';
 </Base>
 
 <style>
-  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; max-width: 59rem; margin-inline: auto; padding-bottom: var(--s6); }
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; max-width: 64rem; margin-inline: auto; padding: 20vh var(--pad) var(--s9); }
   .bio, .interests { grid-column: 1 / -1; }
   .bio :global(.bio-in) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); gap: var(--s6); align-items: center; max-width: 50rem; margin-inline: auto; }
   .bio-copy { display: grid; gap: var(--s5); }
   :global(.about-photo) { display: block; width: min(100%, 16rem); }
   :global(.about-photo img) { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-  h1 { font-size: clamp(48px, 7vw, 96px); line-height: 0.95; letter-spacing: -0.03em; }
+  h1 { font-size: clamp(44px, 11vw, 200px); line-height: .84; letter-spacing: -0.055em; }
   .lead { font-size: var(--t-lead); line-height: 1.4; }
   .body { grid-column: 1 / -1; display: grid; gap: var(--s4); }
   .interests :global(.in) { max-width: 50rem; margin-inline: auto; }
   .more { margin-top: var(--s5); overflow-wrap: anywhere; }
-  h2 { font: 400 var(--t-h3)/1.25 var(--mono); margin-bottom: var(--s4); }
+  h2 { font: 500 var(--t-h3)/1.2 var(--sans); letter-spacing: -0.01em; margin-bottom: var(--s4); }
   .list { margin: 0; padding: 0; list-style: none; display: grid; max-width: 65ch; }
   .list > div, .list > li { padding-block: var(--s3); border-top: 1px solid var(--line); }
   .list dt { font-weight: 500; }

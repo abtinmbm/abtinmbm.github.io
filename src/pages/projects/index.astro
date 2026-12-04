@@ -1,176 +1,98 @@
 ---
-import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Win from '../../components/Win.astro';
-import Icon from '../../components/Icon.astro';
-import AndonReplay from '../../components/AndonReplay.astro';
-import HomeStages from '../../components/HomeStages.astro';
-import HomeLloyd from '../../components/HomeLloyd.astro';
-import SurveyReplay from '../../components/SurveyReplay.astro';
-import { projects, archive, statusText } from '../../data/projects';
-import { andon, stitcher, lloyd, survey, dose } from '../../data/metrics';
-import specNormal from '../../assets/andon/spec-normal.webp';
-import specFault from '../../assets/andon/spec-fault.webp';
-import doseTop from '../../assets/dose/build-top.webp';
+import { featured, archive, statusText, type Project } from '../../data/projects';
 
-const p = (slug: string) => projects.find((x) => x.slug === slug)!;
+const work = featured();
 const old = archive();
+const months = (p: Project) => {
+  const f = (iso: string) => new Date(iso).toLocaleString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const a = f(p.start), b = p.end ? f(p.end) : '';
+  if (!b || a === b) return a;
+  return a.split(' ')[1] === b.split(' ')[1] ? `${a.split(' ')[0]}–${b}` : `${a}–${b}`;
+};
+const who = (p: Project) => (p.team === 'warg' ? 'Waterloo Aerial Robotics Group' : p.slug === 'dose-coach' ? 'ECE 198, team of four' : 'Solo');
 ---
-<Base title="Projects | Abtin Aryanpour" description="Explore Abtin Aryanpour’s individual and design-team projects, interactive demos, and archive." current="projects">
-  <h1 class="visually-hidden">Projects</h1>
-  <div class="tiles">
-    <div class="sec"><h2><small>// 01</small>Andon</h2><p>Solo project, October–December 2026.</p></div>
-    <Win title="andon — replay" name="Andon" id="andon" as="article" class="w-andon" inClass="andon-in" label="Andon" reveal>
-      <div class="a-text">
-        <p class="line">Learns from healthy recordings. On a Raspberry Pi Pico 2, it listens for fan faults and cuts the fan’s power when the light turns red.</p>
-        <p class="read sunken"><b>{andon.meanAuc}</b><span>Mean AUC on held-out DCASE benchmark recordings, against {andon.baselineAuc} for the challenge baseline.</span></p>
-        <p class="meta"><span><i class:list={['dot', p('andon').status.replace(' ', '-')]}></i>{statusText[p('andon').status]}</span><span>Python · PyTorch · C · Pico SDK</span></p>
-        <div class="links"><a class="btn go" href="/projects/andon/">Read about Andon</a><a class="btn" href={p('andon').repo}><Icon name="github" />Code<span class="visually-hidden"> for Andon on GitHub</span></a></div>
-        <div class="specs">
-          <figure><div class="sunken"><Picture src={specNormal} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 640]} sizes="(max-width: 900px) 45vw, 16vw" alt="Spectrogram of a normal clip: steady bright bands in the low frequencies." /></div><figcaption>Normal</figcaption></figure>
-          <figure><div class="sunken"><Picture src={specFault} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 640]} sizes="(max-width: 900px) 45vw, 16vw" alt="Spectrogram of a faulty clip from the same fan: the bands look almost the same." /></div><figcaption>Faulty, same fan</figcaption></figure>
-        </div>
-      </div>
-      <div class="a-media">
-        <AndonReplay captionId="andon-cap">
-          <figcaption id="andon-cap" class="cap">Replay of DCASE development recordings from one fan, picked to show how the light works.</figcaption>
-        </AndonReplay>
-      </div>
-    </Win>
+<Base
+  title="Work | Abtin Aryanpour"
+  description="Every project Abtin Aryanpour has built, from a fan-fault detector on a Raspberry Pi Pico 2 to drone mapping for the Waterloo Aerial Robotics Group."
+  current="projects"
+>
+  <div class="page">
+    <h1 data-split="chars">Work</h1>
+    <p class="intro">Five projects from my first term at Waterloo. Each page opens with its real data and then explains where it came from, how it was tested and what fell short.</p>
 
-    <div class="sec" id="warg"><h2><small>// 02</small>WARG</h2><p>Autonomy Software Member, Waterloo Aerial Robotics Group, since September 2026.</p></div>
-    <Win title="survey — simulated survey" name="Survey Executive" id="survey-executive" as="article" class="w-survey" inClass="fill" labelledby="sv-h" reveal>
-      <SurveyReplay compact uid="svw" />
-      <div class="w-body">
-        <div>
-          <h3 id="sv-h" class="h">Survey Executive</h3>
-          <p class="line">Runs a whole multi-drone mapping survey and checks the field is really covered.</p>
-        </div>
-        <p class="read sm sunken"><b>{survey.scenarios}</b><span>simulated surveys ended 100% covered, even with a drone shut off or a whole route’s photos rejected.</span></p>
-        <p class="meta"><span><i class="dot in-review"></i>{statusText['in review']} · PR #283</span></p>
-        <div class="links"><a class="btn" href="/projects/survey-executive/">Read about it</a><a class="btn" href={p('survey-executive').repo}><Icon name="github" />PR #283<span class="visually-hidden"> for the Survey Executive</span></a></div>
-      </div>
-    </Win>
-    <Win title="image-stitcher — simulated mission" name="Image Stitcher" id="image-stitcher" as="article" class="w-stitch" inClass="fill" labelledby="st-h" reveal>
-      <HomeStages />
-      <div class="w-body">
-        <div>
-          <h3 id="st-h" class="h">Image Stitcher</h3>
-          <p class="line">Merges out-of-order, GPS-tagged photos from several drones into one top-down map. Tested in simulation.</p>
-        </div>
-        <p class="read sm sunken"><b>{stitcher.missions}</b><span>simulated missions built one connected map, with photos lined up to {stitcher.alignment.replace(' ', ' ')} on average.</span></p>
-        <p class="meta"><span><i class="dot merged"></i>{statusText.merged} · PR #215, November 18, 2026</span></p>
-        <div class="links"><a class="btn" href="/projects/image-stitcher/">Read about the stitcher</a><a class="btn" href={p('image-stitcher').repo}><Icon name="github" />PR #215<span class="visually-hidden"> for the Image Stitcher</span></a></div>
-      </div>
-    </Win>
-    <Win title="lloyd — simulated run" name="Lloyd’s algorithm" id="lloyd" as="article" class="w-lloyd" inClass="fill" labelledby="ly-h" reveal>
-      <HomeLloyd />
-      <div class="w-body">
-        <div>
-          <h3 id="ly-h" class="h">Lloyd’s algorithm</h3>
-          <p class="line">Spreads a drone swarm evenly across a field with a GPS boundary.</p>
-        </div>
-        <p class="read sm sunken"><b>{lloyd.cvStart} → {lloyd.cvEnd}</b><span>median spacing unevenness in simulation. {lloyd.runs} runs converged. 0 is perfectly even.</span></p>
-        <p class="meta"><span><i class="dot merged"></i>{statusText.merged} · PR #247, November 30, 2026</span></p>
-        <div class="links"><a class="btn" href="/projects/lloyd/">Read about it</a><a class="btn" href={p('lloyd').repo}><Icon name="github" />PR #247<span class="visually-hidden"> for Lloyd’s algorithm</span></a></div>
-      </div>
-    </Win>
+    <ol class="index" aria-label="Projects">
+      {work.map((x, i) => (
+        <li id={x.slug}>
+          <a href={x.href}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="nm">{x.name}</span>
+            <span class="ln">{x.line}</span>
+            <span class="meta"><span>{statusText[x.status]}</span><span>{months(x)}</span><span>{who(x)}</span></span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
 
-    <div class="sec"><h2><small>// 03</small>Dose Coach</h2><p>First-year design project, team of 4, November 2026.</p></div>
-    <Win title="dose-coach" name="Dose Coach" id="dose-coach" as="article" class="w-dose" inClass="dose-in" labelledby="dose-h" reveal>
-      <figure><div class="sunken"><Picture src={doseTop} fallbackFormat="webp" formats={['avif', 'webp']} widths={[400, 700, 1040]} sizes="(max-width: 900px) 100vw, 24vw" alt="Dose Coach from above: a blue LCD reading “Bicep Curls, 0/5, Set 1/2”, an Arduino with a Grove shield, and a breadboard with two LEDs and three buttons, on a cardboard base." /></div></figure>
-      <div>
-        <h3 id="dose-h" class="h">Dose Coach</h3>
-        <p class="line">A handheld coach for a supervised exercise class that judges every bicep curl from a sensor on the wrist.</p>
-        <p class="meta"><span><i class="dot finished"></i>{statusText.finished}</span></p>
-        <div class="links"><a class="btn go" href="/projects/dose-coach/">Read about Dose Coach</a><a class="btn" href={p('dose-coach').repo}><Icon name="github" />Code<span class="visually-hidden"> for Dose Coach on GitHub</span></a></div>
-      </div>
-      <div class="reads">
-        <p class="read sunken"><b>{dose.repsSorted}</b><span>test reps sorted correctly as good, too fast, half or fast half, recorded after every rule was fixed.</span></p>
-        <p class="note">I wrote the firmware, built the board and ran the tests.</p>
-      </div>
-    </Win>
-
-    <div class="sec" id="archive"><h2><small>// 04</small>Archive</h2><p>Older and smaller projects. New ones join this table.</p></div>
-    <Win title={`archive — ${old.length} items`} name="Archive" id="archive-win" class="w-arch" label="Archive" reveal>
-      <div class="sunken arch">
-        <table>
-          <caption class="visually-hidden">Earlier projects</caption>
-          <thead><tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">Year</th><th scope="col">Recognition</th><th scope="col"><span class="visually-hidden">Link</span></th></tr></thead>
-          <tbody>
-            {old.map((x) => (
-              <tr id={x.slug}>
-                <th scope="row" class="n">{x.name}</th>
-                <td class="what">{x.what ?? x.line}</td>
-                <td class="y num">{x.year}</td>
-                <td class="rec">{x.note}</td>
-                <td class="go"><a href={x.href ?? x.repo}>{x.href ? 'Read' : 'Code'}<span class="visually-hidden"> for {x.name}</span></a></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Win>
+    <section id="archive" aria-labelledby="arch-h">
+      <h2 id="arch-h">Earlier work</h2>
+      <p class="sub">From high school. Both won places at the national Coding &amp; Programming competition.</p>
+      <table>
+        <caption class="visually-hidden">Earlier projects</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">Year</th><th scope="col">Recognition</th><th scope="col"><span class="visually-hidden">Link</span></th></tr></thead>
+        <tbody>
+          {old.map((x) => (
+            <tr id={x.slug}>
+              <th scope="row" class="an">{x.name}</th>
+              <td>{x.what ?? x.line}</td>
+              <td class="y num">{x.year}</td>
+              <td>{x.note}</td>
+              <td class="go"><a href={x.href ?? x.repo}>{x.href ? 'Read' : 'Code'}<span class="visually-hidden"> for {x.name}</span></a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   </div>
 </Base>
 
 <style>
-  .tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; align-content: start; }
-  .tiles > :global(.sec) { grid-column: 1 / -1; }
+  .page { padding: 22vh var(--pad) 18vh; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; }
+  h1 { grid-column: 1 / 13; font-size: clamp(72px, 13vw, 230px); line-height: .82; letter-spacing: -0.055em; }
+  .intro { grid-column: 1 / 6; margin-top: 32px; font-size: var(--t-lead); line-height: 1.42; color: var(--g5); }
 
-  .h { font: 400 40px/1 var(--mono); letter-spacing: -0.02em; margin-bottom: 12px; }
-  .line { margin-bottom: 18px; font-size: 18px; }
-  .read { margin-bottom: 18px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font: 400 14px var(--mono); color: var(--mute); margin-bottom: 18px; }
-  .meta > span { display: inline-flex; align-items: center; gap: 8px; }
-  .links { display: flex; flex-wrap: wrap; gap: 10px; }
-  figure { margin: 0; }
-  figure :global(img) { display: block; width: 100%; height: auto; }
+  .index { grid-column: 1 / 13; list-style: none; margin: 12vh 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .index a { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; align-items: baseline; padding: 28px 0 30px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background-color .2s; }
+  .n { grid-column: 1; font: 13px var(--mono); color: var(--g4); }
+  .nm { grid-column: 2 / 7; font-size: clamp(30px, 3.6vw, 60px); font-weight: 500; line-height: 1; letter-spacing: -0.035em; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .ln { grid-column: 7 / 11; font-size: 16px; line-height: 1.45; color: var(--g5); }
+  .meta { grid-column: 7 / 12; grid-row: 2; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 18px; font: 12px/1.5 var(--mono); color: var(--g4); }
+  .arr { grid-column: 12; justify-self: end; font-size: 24px; color: var(--g3); transition: color .2s, transform .3s cubic-bezier(.2,.7,.2,1); }
+  .index a:hover .nm { transform: translateX(14px); }
+  .index a:hover .arr { color: var(--fg); transform: translateX(6px); }
 
-  .w-andon { grid-column: 1 / -1; }
-  .w-andon :global(.andon-in) { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 28px; }
-  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
-  .specs figcaption { font: 400 12px var(--mono); color: var(--mute); margin-top: 4px; }
+  #archive { grid-column: 1 / 13; margin-top: 18vh; scroll-margin-top: 90px; }
+  h2 { font-size: var(--t-h2); letter-spacing: -0.03em; }
+  .sub { margin-top: 12px; color: var(--g4); }
+  table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 16px; }
+  thead th { text-align: left; font: 12px var(--mono); color: var(--g4); padding: 0 16px 10px 0; border-bottom: 1px solid var(--line2); font-weight: 400; }
+  td, tbody th { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; font-weight: 400; color: var(--g5); }
+  .an { color: var(--fg) !important; font-weight: 500 !important; white-space: nowrap; }
+  .y { font-family: var(--mono); font-size: 14px; }
+  .go { text-align: right; }
 
-  .w-survey { grid-column: 1 / span 4; }
-  .w-stitch { grid-column: 5 / span 4; }
-  .w-lloyd { grid-column: 9 / span 4; }
-  .w-body { min-width: 0; }
-  .w-body { display: grid; gap: 14px; }
-  .w-body .read, .w-body .meta { margin-block: 0; }
-  .w-stitch :global(.fill), .w-lloyd :global(.fill), .w-survey :global(.fill) { display: grid; gap: 18px; }
-  @media (min-width: 901px) {
-    .w-stitch, .w-lloyd, .w-survey { --warg-media-height: clamp(275px, 34vw, 490px); display: grid; grid-row: span 6; grid-template-rows: subgrid; gap: 0; }
-    .w-stitch :global(.fill), .w-lloyd :global(.fill), .w-survey :global(.fill) { grid-row: span 5; grid-template-rows: subgrid; gap: 10px; }
-    .w-body { grid-row: span 4; grid-template-rows: subgrid; gap: inherit; }
-    .w-stitch:global(.min), .w-lloyd:global(.min), .w-survey:global(.min) { display: block; align-self: start; }
-  }
-
-  .w-dose { grid-column: 1 / -1; }
-  .w-dose :global(.dose-in) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: 28px; align-items: start; }
-  .reads .read { margin: 0; }
-  .note { margin-top: 14px; color: var(--mute); font-size: 16px; }
-
-  .w-arch { grid-column: 1 / -1; }
-  .w-arch :global(.in) { padding: 14px; }
-  .arch { padding: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  thead th { text-align: left; font: 400 14px var(--mono); padding: 8px 10px; border-bottom: 2px solid var(--fg); }
-  td, tbody th { padding: 12px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
-  tbody tr:last-child > * { border-bottom: 0; }
-  .n { font: 400 20px var(--mono); white-space: nowrap; }
-  .y { font-family: var(--mono); }
-  tbody tr:hover { background: var(--fg); color: var(--panel); }
-  tbody tr:hover a { color: inherit; }
-
-  @media (max-width: 900px) {
-    .tiles > :global(*) { grid-column: 1 / -1 !important; }
-    .w-andon :global(.andon-in), .w-dose :global(.dose-in) { grid-template-columns: 1fr; }
+  @media (max-width: 820px) {
+    .page { grid-template-columns: 1fr; padding-top: 130px; }
+    .page > * { grid-column: 1 !important; }
+    h1 { font-size: 24vw; }
+    .index a { grid-template-columns: 2.2em 1fr; row-gap: 8px; padding: 22px 0; }
+    .n { grid-column: 1; }
+    .nm, .ln, .meta { grid-column: 2; grid-row: auto; }
+    .arr { display: none; }
     thead { display: none; }
-    tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--rule); padding: 8px 0; }
-    tbody tr:last-child { border-bottom: 0; }
-    td, tbody th { border: 0 !important; padding: 3px 10px; }
-    tbody .n { white-space: normal; overflow-wrap: anywhere; }
-    .what, .rec { grid-column: 1 / -1; }
+    tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    td, tbody th { border: 0 !important; padding: 3px 0; }
+    tbody td:nth-child(2), tbody td:nth-child(4) { grid-column: 1 / -1; }
   }
 </style>
