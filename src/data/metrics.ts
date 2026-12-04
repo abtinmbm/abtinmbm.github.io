@@ -117,8 +117,11 @@ export const andon = {
   gmmMsPerFrame: '1.684 ms',
   // Public Andon README at 2b4aff9, "Measured on the board (H7)": Sunon, separately for card and tape.
   sunonStopsPerFault: '10/10',
-  // Public Andon README at e433b6f, "December 2 filmed underspeed run".
+  // Public Andon README, "Filmed demonstration runs" (DECISIONS 2026-12-03).
   filmedUnderspeedSwitches: 'eight',
+  // results/h7_hardware.md (session A): underspeed caught in 2 of 10; soak hour 2 stops on scores (2.00 per hour).
+  formalUnderspeedCaught: '2 of 10',
+  soakFalseStops: '2',
   // results/h7_unseen.md, h7_unseen_levelmatched: the held-out tape recordings after matching volume.
   unseenMatchedClipAuc: '100%',
   unseenMatchedWindowRate: '1.23%',

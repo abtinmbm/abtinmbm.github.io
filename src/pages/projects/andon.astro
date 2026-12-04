@@ -16,8 +16,8 @@ import { projects } from '../../data/projects';
 import '../../styles/project.css';
 
 const p = projects.find((x) => x.slug === 'andon')!;
-const benchResults = `${p.repo}#listening-to-real-fans-stage-2-h3`;
-const filmedResults = `${p.repo}#december-2-filmed-underspeed-run`;
+const benchResults = `${p.repo}#measured-on-the-board-h7`;
+const filmedResults = `${p.repo}#filmed-demonstration-runs`;
 const dashboardReplays = `${p.repo}#hardware-dashboard-replays`;
 const stack = 'Python, PyTorch, scikit-learn, Streamlit, C and the Pico SDK.';
 const clips = [
@@ -33,7 +33,7 @@ const hardwareReplays = [
 const hardwareClips = [
   { slug: 'sunon-underspeed', fan: 'Sunon', id: 'id_00', caption: 'The dashboard shows intermittent warnings after the switch to underspeed, followed by a red light and power cut.' },
   { slug: 'anvision-underspeed', fan: 'ANVISION A', id: 'id_01', caption: 'The board detects the switch to underspeed, turns red and cuts the fan’s power.' },
-  { slug: 'sunon-obstruction', fan: 'Sunon', id: 'id_00', caption: 'With a card over part of the intake, the board goes red and cuts the fan’s power.' },
+  { slug: 'sunon-obstruction', fan: 'Sunon', id: 'id_00', caption: 'With a card over part of the intake, the board goes red and cuts the fan’s power. This is a demonstration whose calibration was disturbed; it shows the mechanism only.' },
   { slug: 'sunon-underspeed-stop', fan: 'Sunon', id: 'id_00', caption: 'In a separate underspeed demonstration, the board goes red and cuts the fan’s power.' },
 ];
 ---
@@ -76,6 +76,7 @@ const hardwareClips = [
       <div class="in col">
       <h2 id="why-h" class="visually-hidden">Why it exists</h2>
       <p class="intro">Factories use andon lights to flag a problem on the line. But machine faults are rare and expensive to record, so the system has to learn from normal sound alone.</p>
+      <p>The project has two stages. Stage 1 builds the detector with a CNN on the DCASE benchmark. Stage 2 runs a different model, a per-fan Gaussian mixture, on a Pico 2 next to three real fans, because the CNN’s score broke with only three fans.</p>
       <div class="fig wide">
         <AndonReplay captionId="replay-cap">
           <figcaption id="replay-cap" class="small">Replay of DCASE development recordings from fan id_06, picked to show how the light works. The yellow warning during normal running clears on its own. Turn sound on to listen at the original speed.</figcaption>
@@ -119,7 +120,7 @@ const hardwareClips = [
       <div class="fig wide"><AucChart /></div>
       <p><b class="num">{andon.meanAucSpread}</b> mean AUC on the held-out evaluation set, against {andon.baselineAucSpread} for the DCASE baseline, scored the same way. The mean is over 3 training runs, each started from a different random seed.</p>
       <p>On a continuous playback of benchmark test clips, the light caught <b class="num">{andon.faultsCaught}</b> of 30-second faults and raised {andon.falseAlarmsPerHour} false alarms per hour. That was a much harder test than ranking individual clips.</p>
-      <p>Converting the CNN to 8-bit integers cut it from {andon.floatSize} to <b class="num">{andon.int8Size}</b> while keeping {andon.int8Auc} AUC. I checked the C port’s integer calculations bit for bit against Python on the Pico 2.</p>
+      <p>Converting the CNN to 8-bit integers cut it from {andon.floatSize} to <b class="num">{andon.int8Size}</b> while keeping {andon.int8Auc} AUC. I checked the C port’s integer calculations bit for bit against Python on the Pico 2. The first C version took {andon.oldComputeMsPerFrame} of compute per {andon.frameMs} frame, over the {andon.computeBudgetMs} budget. Rewriting the convolution kernel brought it to {andon.computeMsPerFrame}, still bit-exact.</p>
       <p class="aside">The <a href="https://github.com/abtinmbm/andon/releases/tag/checkpoints-v1">trained checkpoints are public</a>, and <a href="https://github.com/abtinmbm/andon#reproduce-the-headline-number">two commands in the README</a> re-check the held-out CNN AUC results from a fresh clone.</p>
       </div>
     </section>
@@ -161,10 +162,11 @@ const hardwareClips = [
       <dl class="defs">
         <div><dt>Recordings</dt><dd>I recorded three fans through the board’s microphone in the same room on three days. Each session included normal running, normal running after remounting the fan, and two staged faults. For underspeed, I drove the fan with pulses that were on {andon.underspeedDuty} of the time and left out the first {andon.underspeedSkip} while it slowed. For obstruction I put a strip of card over part of the intake.</dd></div>
         <div><dt>Training and test</dt><dd>I chose the model on the first two sessions and trained it on their healthy audio. I used the third session once for the final test. Its first {andon.limitMinutes} of normal audio calibrated the light’s thresholds, and I evaluated the light on the remaining audio.</dd></div>
-        <div><dt>Model and output</dt><dd>The benchmark CNN struggled on the development recordings. The fan detector uses a per-fan Gaussian mixture, a statistical model of the frequency patterns a healthy fan makes. It scores how unusual the current sound is for that fan. That score drives the light.</dd></div>
+        <div><dt>Model and output</dt><dd>On the development recordings, with only three fans as classes, the CNN’s score measures how unlike the other two a fan sounds, so a fault that made a fan more distinctive scored as healthier than normal (0.00 AUC on {andon.cnnFailedCells} fan-and-fault combinations). The fan detector uses a per-fan Gaussian mixture, which models each fan on its own: a statistical model of the frequency patterns a healthy fan makes. It scores how unusual the current sound is for that fan. That score drives the light.</dd></div>
       </dl>
       <p>On the held-out day, the model separated normal clips from faulty ones in all {andon.realCells} fan-and-fault combinations ({andon.realAuc} AUC). Remounting the fan changed the sound enough to require recalibration.</p>
       <p>The real-fan firmware uses PIO and DMA to capture I2S microphone audio. On the Pico 2, extracting the frequency features and scoring them with the Gaussian mixture took <b class="num">{andon.gmmMsPerFrame}</b> of compute per {andon.frameMs} audio frame.</p>
+      <p>The board fails safe. The fan is off at boot, and a 5.1&nbsp;kΩ gate pull-down holds it off while the pin is undriven (RP2350 erratum E9). A 1&nbsp;s watchdog reboots a hung loop into red with the fan off, and the fan stops if no microphone samples arrive for 250&nbsp;ms.</p>
       <h3>Is the model only a loudness meter?</h3>
       <p>A sound-level meter matched the model on the held-out fan recordings because underspeed made the fans quieter and obstruction made them louder. In a separate check on the development recordings, I matched the volume of normal and faulty sound. The model still separated both faults on every fan, using differences in how the sound was distributed across frequencies. <a href={`${p.repo}/blob/main/results/level_check_fans.md`}>See the matched-volume comparison</a>.</p>
       <p>Blade imbalance was a harder check. In a separate recording session after model selection, I compared a taped blade with healthy running after removing the tape and remounting the fan. At matched volume, all faulty clips ranked above the healthy clips ({andon.unseenMatchedClipAuc} AUC). At a {andon.unseenFalseAlarmTarget} false-alarm target, the model flagged only {andon.unseenMatchedWindowRate} of the short fault windows. A clean ranking over whole clips can still hide misses in a live detector that makes decisions window by window. <a href={`${p.repo}/blob/main/results/h7_unseen.md`}>See the imbalance results</a>.</p>
@@ -175,10 +177,9 @@ const hardwareClips = [
       <div class="tb"><span class="t">// 07 · live trials</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Live trials"><i></i></button></div>
       <div class="in col">
       <h2 id="live-h">Live hardware trials</h2>
-      <p>The Pico 2 calibrated on normal running and scored the microphone input as it came in. When the light turned red, it switched off the fan’s power through a MOSFET and waited for a reset.</p>
-      <p>On the Sunon fan, the Pico 2 cut power in all ten intake-obstruction trials and all ten blade-imbalance trials. Underspeed detection was less consistent in live testing. <a href={benchResults}>See the project README</a> for the full bench results.</p>
-      <p><b>Blade imbalance was held out of model selection.</b> I attached tape to one blade after choosing the model and kept it in place across all ten restarts. On a separate normal run, the board also made false stops.</p>
-      <p>In a later filmed session, the board cut power after all {andon.filmedUnderspeedSwitches} completed Sunon underspeed switches. It also cut power in the separate ANVISION A demonstration. The reason for the difference between the Sunon sessions is still open. <a href={filmedResults}>See the filmed Sunon results</a>.</p>
+      <p>The Pico 2 calibrated on normal running and scored the microphone input as it came in. When the light turned red, it switched off the fan’s power through a MOSFET and waited for a reset. On the Sunon fan, the Pico 2 cut power in all ten intake-obstruction trials and all ten blade-imbalance trials. The board caught underspeed in {andon.formalUnderspeedCaught} formal trials and made {andon.soakFalseStops} false stops in an hour of normal running. <a href={benchResults}>See the project README</a> for the full bench results.</p>
+      <p><b>Blade imbalance was held out of model selection.</b> I attached tape to one blade after choosing the model and kept it in place across all ten restarts.</p>
+      <p>In a later filmed session, the board cut power after all {andon.filmedUnderspeedSwitches} completed Sunon underspeed switches. It also cut power in the separate ANVISION A demonstration. Applying the filmed run’s lower stop limit to the formal series still leaves every timed-out trial without three high scores in a row, so the difference lies mainly in how the fault itself scored. The restart before each trial, drift in the fan’s mount and the calibration are untested candidates. <a href={filmedResults}>See the filmed Sunon results</a>.</p>
       </div>
     </section>
 
@@ -186,7 +187,7 @@ const hardwareClips = [
       <div class="tb"><span class="t">// 08 · hardware demo</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Hardware demo"><i></i></button></div>
       <div class="in col">
       <h2 id="demo-h">Hardware demo</h2>
-      <p>In these filmed demonstrations, the switch to {andon.underspeedDuty} PWM was harder to hear on the Sunon (id_00) than on ANVISION A (id_01). The Sunon slows gradually, and its score can spike briefly and then fall back below the stop threshold. The board needs consecutive high scores to cut power. The two traces show how the board responds to each fan’s change in sound.</p>
+      <p>These filmed demonstrations show the switch to {andon.underspeedDuty} PWM on the Sunon (id_00) and ANVISION A (id_01). On the Sunon, the score spiked and fell back below the stop limit before the light turned red. The board needs three high scores in a row to cut power. The two traces show how the board responds to each fan’s change in sound.</p>
       <p>The traces below show two single-switch demonstrations recorded separately from the eight-switch filmed run.</p>
       <div class="fig wide hardware-replays">
         {hardwareReplays.map(({ slug, fan, trace, summary }) => (

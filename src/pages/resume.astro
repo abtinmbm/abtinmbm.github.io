@@ -16,12 +16,12 @@ const education: Entry[] = [{
 const projectEntries: Entry[] = [
   {
     title: 'Andon: machine-sound anomaly detection', href: '/projects/andon/',
-    meta: 'Python, C, Raspberry Pi Pico 2', when: 'Oct. 2026 – Dec. 2026',
+    meta: 'Python, PyTorch, C, Pico 2', when: 'Oct. 2026 – Dec. 2026',
     points: [
-      'Built a Pico 2 acoustic fault detector with MOSFET shutoff, demonstrating fan power cuts in under 10 seconds across 3 tested fault types.',
-      'Implemented I2S audio capture in C using PIO and DMA. Log-mel feature extraction and per-fan Gaussian mixture scoring took 1.684 ms per 32 ms audio frame.',
-      'Reproduced the DCASE 2020 autoencoder baseline and trained a PyTorch CNN on healthy audio alone, raising held-out mean AUC from 79.70% to 92.13%.',
-      'Quantized the CNN to int8, shrinking it from 383.0 KB to 98.7 KB at 92.08% AUC. Verified the Pico 2 C port’s integer results bit for bit against Python.',
+      'Built a Raspberry Pi Pico 2 acoustic fault detector that cut a fan’s power through a MOSFET in 10/10 intake-obstruction and 10/10 blade-imbalance trials, including a fault held out of model selection.',
+      'Wrote the firmware in C: I2S capture with PIO and DMA, log-mel features and per-fan Gaussian mixture scoring in 1.684 ms per 32 ms frame, with a 1 s watchdog and fail-safe fan shutoff.',
+      'Trained a PyTorch CNN on healthy audio only, reaching 92.13% mean AUC on held-out DCASE 2020 data versus 79.70% for the reproduced autoencoder baseline.',
+      'Quantized the CNN to int8 (383.0 KB to 98.7 KB at 92.08% AUC), verified its C port bit for bit, and rewrote the convolution loop to cut Pico 2 compute from 29.16 to 10.82 ms per 32 ms frame.',
     ],
   },
   {
