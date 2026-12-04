@@ -31,10 +31,10 @@ const hardwareReplays = [
   { slug: 'anvision', fan: 'ANVISION A (id_01)', trace: anvisionTrace, summary: 'The score rises sharply after the speed switch. The board goes red and cuts power.' },
 ];
 const hardwareClips = [
-  { slug: 'sunon-underspeed', fan: 'Sunon', id: 'id_00', caption: 'The dashboard shows intermittent warnings after the switch to underspeed, followed by a red light and power cut.' },
-  { slug: 'anvision-underspeed', fan: 'ANVISION A', id: 'id_01', caption: 'The board detects the switch to underspeed, turns red and cuts the fan’s power.' },
+  { slug: 'sunon-underspeed', fan: 'Sunon', id: 'id_00', version: 'sdr', caption: 'The dashboard shows intermittent warnings after the switch to underspeed, followed by a red light and power cut.' },
+  { slug: 'anvision-underspeed', fan: 'ANVISION A', id: 'id_01', version: 'sdr', caption: 'The board detects the switch to underspeed, turns red and cuts the fan’s power.' },
   { slug: 'sunon-obstruction', fan: 'Sunon', id: 'id_00', version: 'img-4692', caption: 'With a card over part of the intake, the light turns red and the board cuts the fan’s power. The calibration was disturbed, so the clip shows the shutdown mechanism.' },
-  { slug: 'sunon-underspeed-stop', fan: 'Sunon', id: 'id_00', caption: 'In a separate underspeed demonstration, the board goes red and cuts the fan’s power.' },
+  { slug: 'sunon-underspeed-stop', fan: 'Sunon', id: 'id_00', version: 'sdr', caption: 'In a separate underspeed demonstration, the board goes red and cuts the fan’s power.' },
 ];
 ---
 <Base
@@ -49,6 +49,7 @@ const hardwareClips = [
       <p class="pstat">{statusText[p.status]} · October–December 2026 · solo project</p>
         <h1 data-split="chars">Andon</h1>
         <p class="lead">Andon learns what a healthy machine sounds like. On a Raspberry Pi Pico 2, it listens for fan faults and cuts the fan’s power when the light turns red.</p>
+        <p class="phear"><button type="button" class="hear" data-hear aria-pressed="false"><span data-hear-t>Hear it</span><span class="visually-hidden"> (the fan recording)</span></button></p>
     </header>
 
     <section class="told" data-scene="andon" data-view="told" aria-label="The project in three steps">
@@ -57,7 +58,7 @@ const hardwareClips = [
         <p class="say">This is a small fan running normally, recorded for Andon. Each row of points is one band of its sound, low notes at the front; height is loudness.</p>
         <p class="say">Ten seconds in, the recording switches to the same fan with a card strip over a third of its intake. It gets louder, most of all between 250 and 1,000&nbsp;Hz.</p>
         <p class="say">A model that only ever heard normal running notices the change. In ten trials out of ten, the Pico&nbsp;2 cut the fan’s power by itself.</p>
-        <p class="src">Sunon 40&nbsp;mm fan, held-out session d3: two real 10&nbsp;s recordings placed end to end. Drag to turn it.</p>
+        <p class="src">Sunon 40&nbsp;mm fan, held-out session d3: two real 10&nbsp;s recordings placed end to end. Time runs left to right, taller is louder, and the card’s 10&nbsp;s are in red. Drag to turn it. <button type="button" class="hear" data-hear aria-pressed="false"><span data-hear-t>Hear it</span><span class="visually-hidden"> (the fan recording)</span></button></p>
         <p class="live" aria-hidden="true" data-live></p>
       </div>
     </section>

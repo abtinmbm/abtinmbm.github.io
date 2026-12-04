@@ -103,7 +103,6 @@ const cmdk = [
     <nav aria-label="Main">
       {nav.map((n) => <a href={n.href} aria-current={current === n.key ? 'page' : undefined}>{n.label}</a>)}
       <button type="button" data-cmdk aria-keyshortcuts="Control+K Meta+K" hidden>Ctrl K<span class="visually-hidden"> quick jump</span></button>
-      <button type="button" data-sound aria-pressed="false" hidden>Sound <span data-state>off</span><span class="visually-hidden"> (fan recording)</span></button>
     </nav>
   </header>
 
@@ -135,6 +134,7 @@ const cmdk = [
   .top-bar nav { grid-column: 5 / 13; display: flex; gap: clamp(14px, 2vw, 28px); justify-content: flex-end; align-items: baseline; }
   .top-bar nav a { color: var(--g4); text-decoration: none; }
   .top-bar nav a:hover, .top-bar nav a[aria-current] { color: var(--fg); }
+  .top-bar nav a[aria-current]::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 7px; background: var(--sig); vertical-align: 2px; }
   .top-bar button { font: 13px/1 var(--mono); color: var(--g4); background: none; border: 0; padding: 0; cursor: pointer; transition: color .15s; }
   .top-bar button:hover, .top-bar button[aria-pressed="true"] { color: var(--fg); }
   .top-bar button[hidden] { display: none; }
@@ -150,7 +150,7 @@ const cmdk = [
 
   #boot { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: end start; padding: var(--pad); }
   #boot p { margin: 0 0 14px; font: 13px/1 var(--mono); color: var(--g4); display: flex; gap: 2ch; }
-  #boot i { display: block; height: 1px; width: calc(100vw - 2 * var(--pad)); background: var(--fg); transform: scaleX(0); transform-origin: left; transition: transform .2s linear; }
+  #boot i { display: block; height: 1px; width: calc(100vw - 2 * var(--pad)); background: var(--sig); transform: scaleX(0); transform-origin: left; transition: transform .2s linear; }
   .no-boot #boot, html:not(.js) #boot { display: none; }
 
   #cmdk { background: #050505; color: var(--fg); border: 1px solid var(--line2); padding: 0; width: min(540px, calc(100vw - 24px)); margin-top: 16vh; }

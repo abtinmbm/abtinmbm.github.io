@@ -26,7 +26,7 @@ const evT = (k: string, s?: string) => r.events.find((e) => e.kind === k && (!s 
 const log = [
   { t: evT('state', 'SURVEYING'), text: `Surveying: ${survey.drones} drones split the field into ${survey.missions} points.` },
   { t: evT('killed'), text: 'Drone 2 is shut off.' },
-  { t: evT('dropped'), text: `No reports for 1 s, so drone 2 is dropped. Drones 1 and 3 take over its last ${survey.handedOver} points.` },
+  { t: evT('dropped'), text: `No reports for 1 s, so drone 2 is dropped. Drones 1 and 3 take over its ${survey.handedOver} queued points. The point it was flying to stays held with it.` },
   { t: evT('state', 'RESHOOTING'), text: `All ${survey.rejectedPhotos} of drone 1’s photos were rejected, leaving a gap. Reshoot round: ${survey.reshootMissions} points.` },
   { t: evT('state', 'COMPLETE'), text: 'Complete: 100% covered.' },
 ];
@@ -107,7 +107,7 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
                 <>
                   <i class="tl-mark" style={`left:${pc(killed)}`}></i>
                   <i class="tl-mark" style={`left:${pc(dropped)}`}></i>
-                  <span class="tl-note" style={`left:calc(${pc(dropped)} + 8px)`}>Shut off, then no reports for 1&nbsp;s → dropped, its route handed on</span>
+                  <span class="tl-note" style={`left:calc(${pc(dropped)} + 8px)`}>Shut off, 1&nbsp;s silent → dropped. Hatched: the point it was flying to, held, not flown</span>
                 </>
               )}
             </div>
@@ -118,7 +118,7 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
       </div>
       <div class="tl-head" aria-hidden="true" hidden><i class="tl-future"></i><i class="tl-line"></i></div>
     </div>
-    <p class="tl-foot small">Drone 2: shut off at the first line, then no reports for 1&nbsp;s → dropped at the second, its route handed on.</p>
+    <p class="tl-foot small">Drone 2: shut off at the first line, then no reports for 1&nbsp;s → dropped at the second. Its queued points are handed on; the hatched block is the point it was flying to, held with it and not flown.</p>
   </>)}
 
   {!compact && (
@@ -128,6 +128,7 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
       <li><i class="sw d3"></i>Drone 3’s route</li>
       <li><i class="sw x"></i>Photo rejected</li>
       <li><i class="sw gap"></i>Gap, then the reshoot</li>
+      <li><i class="sw held"></i>Held by drone 2, not flown</li>
     </ul>
   )}
   <slot />
@@ -191,6 +192,8 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
   .sw.x { background: linear-gradient(45deg, transparent 43%, var(--mute) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--mute) 43% 57%, transparent 57%); }
   .sw.gap { background: repeating-linear-gradient(45deg, var(--fg) 0 1px, var(--well) 1px 4px); box-shadow: inset 0 0 0 1px var(--fg); }
 
+  .sw.held { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, var(--well)) 0 2px, var(--well) 2px 5px); box-shadow: inset 0 0 0 1px var(--accent); }
+
   .sv-play[hidden] { display: none; }
   .sv-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; min-height: 31px; }
   .sv-state-sm { font: 400 13px var(--mono); color: var(--mute); }
@@ -215,16 +218,17 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
   .tl-b.rej { background: var(--d1) linear-gradient(to top right, transparent 46%, var(--panel) 46% 58%, transparent 58%); }
   .tl-b.re { background: repeating-linear-gradient(45deg, var(--fg) 0 1px, var(--well) 1px 4px); box-shadow: inset 0 0 0 1px var(--fg); }
   .tl-mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px solid var(--fg); }
-  .tl-note { position: absolute; top: 50%; transform: translateY(-50%); right: 4px; font-size: 13px; line-height: 1.2; color: var(--fg); }
-  .tl-foot { display: none; margin: var(--s2) 0 0; color: var(--mute); }
+  .tl-note { position: absolute; top: 50%; transform: translateY(-50%); right: 4px; font-size: 13px; line-height: 1.2; color: var(--fg); background: var(--well); padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 0 0 0 1px var(--rule); }
+  .tl-foot { display: none; margin: var(--s2) auto 0; color: var(--mute); text-align: center; }
   .tl-axis { display: flex; justify-content: space-between; font: 400 12px var(--mono); color: var(--mute); }
   .tl-head { position: absolute; top: 0; bottom: 20px; left: 5.2em; right: 0; pointer-events: none; }
   .tl-head[hidden] { display: none; }
   .tl-future { position: absolute; top: 0; bottom: 0; right: 0; background: var(--panel); opacity: 0.72; }
   .tl-line { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--accent); }
 
-  .sv-legend { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--mute); }
-  .sv-legend li { display: inline-flex; align-items: center; gap: 8px; }
+  .sv-legend { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; color: var(--mute); max-width: none !important; }
+  .sv > figcaption { max-width: 110ch !important; margin-inline: auto; text-align: center; text-wrap: pretty; }
+  .sv-legend li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px !important; line-height: 1.5 !important; }
   .sv figcaption { margin-top: var(--s4); }
 
   @media (max-width: 760px) {

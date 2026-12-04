@@ -42,7 +42,7 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
           <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my second task there. I wrote the whole pull request: the module and its {lloyd.tests} tests.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #247</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Try it</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
       </div>
     </section>
 
@@ -56,6 +56,22 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
         <LloydSpread captionId="ly-cap">
           <figcaption id="ly-cap" class="small">One simulated run: 10 drones on a 200&nbsp;m L-shaped field, starting bunched within 15&nbsp;m of a launch point. Each shaded area is one drone’s cell, the lines are the paths flown, and the grey dots are where they started. Coverage cost is the mean squared distance from a point in the field to its nearest drone.</figcaption>
         </LloydSpread>
+      </div>
+      </div>
+    </section>
+
+    <section id="try" class="part" aria-labelledby="try-h">
+      <div class="in col">
+      <h2 id="try-h">Try it</h2>
+      <p>Click inside the field to add a drone, or drag one somewhere else. Each step does what the module does: split the field into the areas closest to each drone, then move every drone to the middle of its area, until none moves more than 10&nbsp;cm.</p>
+      <div class="wide play" data-lloyd-play>
+        <canvas style="--ar: 1" aria-label="The L-shaped field with the drones and their areas. Use the buttons to add or move drones." role="img"></canvas>
+        <div class="pside">
+          <div class="pctl"><button type="button" class="pbtn" data-act="bunch">Bunch at a launch point</button><button type="button" class="pbtn" data-act="scatter">Scatter 10 drones</button><button type="button" class="pbtn" data-act="add">Add one drone</button><button type="button" class="pbtn" data-act="clear">Clear</button><button type="button" class="pbtn" data-act="run" aria-pressed="false">Pause</button></div>
+          <p class="pout" data-out></p>
+          <p class="psay" data-say aria-live="polite"></p>
+          <p class="pnote">Runs in your browser on a 2&nbsp;m grid, a simpler version of the team’s module, which works with exact cell shapes. The field is the 200&nbsp;m L-shape from the tests.</p>
+        </div>
       </div>
       </div>
     </section>
@@ -121,3 +137,8 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
     </nav>
   </article>
 </Base>
+
+<script>
+  import '../../scripts/lloyd-play';
+</script>
+

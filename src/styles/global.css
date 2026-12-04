@@ -33,15 +33,15 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 body { margin: 0; min-height: 100svh; background: var(--bg); color: var(--fg); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: "kern", "liga"; }
-::selection { background: var(--fg); color: #000; }
+::selection { background: var(--sig); color: #000; }
 h1, h2, h3, h4 { margin: 0; font-weight: 500; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 img, video, svg, canvas { display: block; max-width: 100%; }
 img, video { height: auto; }
 b, strong { font-weight: 500; color: var(--fg); }
 a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--g3); text-underline-offset: 0.22em; transition: text-decoration-color 150ms, color 150ms; }
-a:hover { text-decoration-color: var(--fg); }
-:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+a:hover { text-decoration-color: var(--sig); }
+:focus-visible { outline: 1px solid var(--sig); outline-offset: 3px; }
 button { font: inherit; color: inherit; }
 
 .mono { font-family: var(--mono); font-weight: 400; }
@@ -98,3 +98,12 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Hear it: plays the real fan recording under the Andon cloud */
+.hear { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 11px 7px 9px; background: transparent; color: var(--fg); border: 1px solid var(--line2); font: 12px/1 var(--mono); cursor: pointer; transition: border-color .15s, color .15s; }
+.hear::before { content: ''; width: 0; height: 0; border-left: 7px solid var(--sig); border-block: 4.5px solid transparent; }
+.hear:hover { border-color: var(--sig); }
+.hear[aria-pressed="true"] { border-color: var(--sig); color: var(--sig); }
+.hear[aria-pressed="true"]::before { width: 7px; height: 7px; border: 0; background: var(--sig); animation: hear-pulse 1s ease-in-out infinite alternate; }
+@keyframes hear-pulse { to { opacity: .35; } }
+.live.hot { color: var(--sig) !important; }

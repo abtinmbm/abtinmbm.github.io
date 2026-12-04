@@ -28,8 +28,8 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <div class="stage">
         <canvas class="mini" aria-hidden="true"></canvas>
         <p class="say">Three simulated drones survey a field about 81 by 111 metres. Each flies its own planned route, one point at a time.</p>
-        <p class="say">Coverage comes from the photos, not from arriving. When drone-02 is shut off partway, the other two take over its unflown points.</p>
-        <p class="say">Every first-round photo from drone-01 is rejected, so gaps open up. The executive reshoots them and ends at 60 of 60 missions, 100% covered.</p>
+        <p class="say">Coverage comes from the photos, not from arriving. When drone-02 is shut off partway, the other two take over its queued points.</p>
+        <p class="say">Every first-round photo from drone-01 is rejected, so gaps open up. The executive reshoots them and ends 100% covered.</p>
         <p class="src">Simulated survey: 3 drones over websockets, sped up. Rejected photos and the lost drone are marked. Drag to turn it.</p>
         <p class="live" aria-hidden="true" data-live></p>
       </div>
@@ -43,7 +43,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
           <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my third task there. I wrote the whole pull request: the design, the executive and its {survey.tests} tests.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #283</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Break the survey</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
       </div>
     </section>
 
@@ -55,8 +55,24 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <p>It sends each drone its route one point at a time, works out what ground every photo really saw, and sends drones back to fill any gaps. If a drone goes quiet, the drones still flying split its unflown points between them.</p>
       <div class="fig wide">
         <SurveyReplay captionId="sv-cap">
-          <figcaption id="sv-cap" class="small">One simulated survey: {survey.drones} drones over an {survey.field.replace(' ', ' ')} field. Drone 2 is shut off partway and the others finish its route. Every first-round photo from drone 1 is rejected, so a gap opens and one reshoot pass fills it. The shaded area is ground covered by photos that count. Sped up: the simulated drones fly at {survey.simSpeed.replace(' ', ' ')}.</figcaption>
+          <figcaption id="sv-cap" class="small">One simulated survey: {survey.drones} drones over an {survey.field.replace(' ', ' ')} field. Drone 2 is shut off partway and the others take over its queued points. Every first-round photo from drone 1 is rejected, so a gap opens and one reshoot pass fills it. The point drone 2 was flying to when it was shut off stays with it, so no two drones are sent to the same spot; the photos around it still cover that ground, so the run ends at 59 of 60 missions, 100% covered. The shaded area is ground covered by photos that count. Sped up: the simulated drones fly at {survey.simSpeed.replace(' ', ' ')}.</figcaption>
         </SurveyReplay>
+      </div>
+      </div>
+    </section>
+
+    <section id="try" class="part" aria-labelledby="try-h">
+      <div class="in col">
+      <h2 id="try-h">Break the survey</h2>
+      <p>Three simulated drones fly the real planned routes over the same 81 by 111&nbsp;m field. Click a drone to shut it off, and the drones still flying take over its unflown points. Click a photo’s dot to have the stitcher reject it, and once every route is flown the executive reshoots the gaps.</p>
+      <div class="wide play" data-survey-play>
+        <canvas style="--ar: 0.727" aria-label="The survey field, the three drones, their routes and the photos taken. Use the buttons to shut off a drone or reject a photo." role="img"></canvas>
+        <div class="pside">
+          <div class="pctl"><button type="button" class="pbtn" data-kill="drone-01">Shut off drone-01</button><button type="button" class="pbtn" data-kill="drone-02">Shut off drone-02</button><button type="button" class="pbtn" data-kill="drone-03">Shut off drone-03</button><button type="button" class="pbtn" data-act="reject">Reject the last photo</button><button type="button" class="pbtn" data-block="drone-01" aria-pressed="false">Reject all of drone-01’s photos</button><button type="button" class="pbtn" data-act="pause" aria-pressed="false">Pause</button><button type="button" class="pbtn" data-act="restart">Restart</button></div>
+          <p class="pout" data-out></p>
+          <p class="psay" data-say aria-live="polite"></p>
+          <p class="pnote">A small version of the executive’s rules that runs in your browser, not the team’s code. Grey dots are covered ground; red dots are gaps waiting for a reshoot. Here it gives up after 3 rounds.</p>
+        </div>
       </div>
       </div>
     </section>
@@ -82,7 +98,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
         <caption>All simulated, on the test field described above.</caption>
         <tbody>
           <tr><th scope="row">Normal survey</th><td>{survey.missions} of {survey.missions} points, 100% covered, no reshoot needed</td></tr>
-          <tr><th scope="row">A drone shut off partway</th><td>Its last {survey.handedOver} points taken over, 100% covered</td></tr>
+          <tr><th scope="row">A drone shut off partway</th><td>Its {survey.handedOver} queued points taken over, 100% covered</td></tr>
           <tr><th scope="row">A whole route’s photos rejected</th><td>{survey.rejectedPhotos} photos rejected, 1 reshoot round of {survey.reshootMissions} points, 100% covered</td></tr>
           <tr><th scope="row">Points flown out of order</th><td>0. Every run checks each route was flown in its planned order</td></tr>
           <tr><th scope="row">Tests</th><td>{survey.tests} unit and end-to-end tests</td></tr>
@@ -99,7 +115,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <p>Coverage comes from the photos, not from the drones reaching their points. A lost, blurry or rejected photo shows up as a gap and gets reshot.</p>
       <h3>Tilted photos lie</h3>
       <p>A drone tilted 60° technically sees {survey.tiltRatio} the ground of a level one, mostly as smear up to {survey.tiltFarEdge.replace(' ', ' ')} away. The executive only counts ground seen at up to 1.5 times the target detail. For a simple camera over flat ground, that limit is one straight line across the photo, so the cut is exact and cheap.</p>
-      <div class="fig wide">
+      <div class="fig wide fig-tight">
         <SurveyTilt captionId="tilt-cap">
           <figcaption id="tilt-cap" class="small">Simulated, from the executive’s footprint code, at the planned height of {survey.altitude.replace(' ', ' ')}. The drone is tilted nose up, looking north. The shading is how much ground each pixel covers. The orange line is where detail passes {survey.limitGsd.replace(' ', ' ')} per pixel: only the part nearer the drone counts.</figcaption>
         </SurveyTilt>
@@ -129,3 +145,8 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
     </nav>
   </article>
 </Base>
+
+<script>
+  import '../../scripts/survey-play';
+</script>
+

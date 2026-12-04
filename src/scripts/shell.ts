@@ -1,4 +1,4 @@
-// The page shell: boot loader, Ctrl K, sound toggle, copy email, smooth scroll and heading entrances.
+// The page shell: boot loader, Ctrl K, copy email, smooth scroll and heading entrances.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -30,21 +30,6 @@ addEventListener('keydown', finishBoot, { once: true });
 addEventListener('pointerdown', finishBoot, { once: true });
 if (!document.querySelector('[data-scene]')) document.fonts.ready.then(() => boot.ready());
 setTimeout(finishBoot, 4000); // never hold the page hostage
-
-/* ---------- sound: only where a real recording sits behind the page ---------- */
-const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
-export const sound = {
-  enable(onChange: (on: boolean) => void) {
-    if (!soundBtn) return;
-    soundBtn.hidden = false;
-    soundBtn.addEventListener('click', () => {
-      const on = soundBtn.getAttribute('aria-pressed') !== 'true';
-      soundBtn.setAttribute('aria-pressed', String(on));
-      soundBtn.querySelector('[data-state]')!.textContent = on ? 'on' : 'off';
-      onChange(on);
-    });
-  },
-};
 
 /* ---------- Ctrl K ---------- */
 const dlg = document.getElementById('cmdk') as HTMLDialogElement | null;
