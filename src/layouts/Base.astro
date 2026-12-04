@@ -21,9 +21,21 @@ const ogNames: Record<string, string> = {
 };
 const ogName = is404 ? 'not-found' : ogNames[Astro.url.pathname] ?? 'home';
 const ogImage = new URL(`/og/${ogName}.jpg`, Astro.site);
-ogImage.searchParams.set('v', ogName === 'home' ? 'projects' : 'desktop');
-const ogAlt = home ? 'Abtin Aryanpour’s portfolio: a point cloud of a fan’s sound, recorded for Andon.'
-  : ogName === 'photography' ? 'A contact sheet of Abtin Aryanpour’s photography.' : `The top of the page: ${title}`;
+ogImage.searchParams.set('v', 'field-recording');
+const ogDescriptions: Record<string, string> = {
+  home: 'Abtin Aryanpour’s name beneath a point cloud of a recorded fan’s sound.',
+  projects: 'Work, with the names of Abtin Aryanpour’s five featured projects.',
+  andon: 'Andon, with a point cloud showing the loudness of a fan recording over time.',
+  'image-stitcher': 'Image Stitcher, with a point cloud of the map built from simulated drone photos.',
+  lloyd: 'Lloyd’s algorithm, with a point cloud showing simulated Voronoi cells in an L-shaped field.',
+  'survey-executive': 'Survey Executive, with a point cloud of simulated drone routes and photo coverage.',
+  'dose-coach': 'Dose Coach, with a point cloud tracing the wrist-sensor angles of eight curls.',
+  about: 'About, beside a portrait of Abtin Aryanpour.',
+  resume: 'Resume for Abtin Aryanpour, Computer Engineering at the University of Waterloo.',
+  photography: 'Photography, beneath a panoramic photo of a city skyline across the water at dusk.',
+  'not-found': 'Page not found, with a large 404 on a black background.',
+};
+const ogAlt = ogDescriptions[ogName];
 const nav = [
   { href: '/projects/', label: 'Work', key: 'projects' },
   { href: '/about/', label: 'About', key: 'about' },
@@ -52,7 +64,7 @@ const cmdk = [
   <title>{title}</title>
   <meta name="description" content={description} />
   {!is404 && <link rel="canonical" href={canonical} />}
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=field" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=field-recording" />
   <meta name="theme-color" content="#000000" />
   <meta name="google-site-verification" content="tYC3K6RqLe2dFVx2zk4D99fqNt62pnjfqGGguYiFm7s" />
   <meta property="og:type" content="website" />
