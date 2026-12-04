@@ -21,7 +21,7 @@ const ogNames: Record<string, string> = {
 };
 const ogName = is404 ? 'not-found' : ogNames[Astro.url.pathname] ?? 'home';
 const ogImage = new URL(`/og/${ogName}.jpg`, Astro.site);
-ogImage.searchParams.set('v', 'field-recording');
+ogImage.searchParams.set('v', ogName === 'about' ? 'field-recording-about' : 'field-recording');
 const ogDescriptions: Record<string, string> = {
   home: 'Abtin Aryanpour’s name beneath a point cloud of a recorded fan’s sound.',
   projects: 'Work, with the names of Abtin Aryanpour’s five featured projects.',
@@ -30,7 +30,7 @@ const ogDescriptions: Record<string, string> = {
   lloyd: 'Lloyd’s algorithm, with a point cloud showing simulated Voronoi cells in an L-shaped field.',
   'survey-executive': 'Survey Executive, with a point cloud of simulated drone routes and photo coverage.',
   'dose-coach': 'Dose Coach, with a point cloud tracing the wrist-sensor angles of eight curls.',
-  about: 'About, beside a portrait of Abtin Aryanpour.',
+  about: 'About Abtin Aryanpour, Computer Engineering at the University of Waterloo.',
   resume: 'Resume for Abtin Aryanpour, Computer Engineering at the University of Waterloo.',
   photography: 'Photography, beneath a panoramic photo of a city skyline across the water at dusk.',
   'not-found': 'Page not found, with a large 404 on a black background.',

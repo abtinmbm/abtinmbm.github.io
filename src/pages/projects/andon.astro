@@ -33,7 +33,7 @@ const hardwareReplays = [
 const hardwareClips = [
   { slug: 'sunon-underspeed', fan: 'Sunon', id: 'id_00', caption: 'The dashboard shows intermittent warnings after the switch to underspeed, followed by a red light and power cut.' },
   { slug: 'anvision-underspeed', fan: 'ANVISION A', id: 'id_01', caption: 'The board detects the switch to underspeed, turns red and cuts the fan’s power.' },
-  { slug: 'sunon-obstruction', fan: 'Sunon', id: 'id_00', caption: 'With a card over part of the intake, the board goes red and cuts the fan’s power. This is a demonstration whose calibration was disturbed; it shows the mechanism only.' },
+  { slug: 'sunon-obstruction', fan: 'Sunon', id: 'id_00', version: 'img-4692', caption: 'With a card over part of the intake, the light turns red and the board cuts the fan’s power. The calibration was disturbed, so the clip shows the shutdown mechanism.' },
   { slug: 'sunon-underspeed-stop', fan: 'Sunon', id: 'id_00', caption: 'In a separate underspeed demonstration, the board goes red and cuts the fan’s power.' },
 ];
 ---
@@ -218,18 +218,20 @@ const hardwareClips = [
         ))}
       </div>
       <div class="duo wide hardware-clips">
-        {hardwareClips.map((clip) => (
-          <figure>
-            <video controls playsinline preload="metadata" width="1280" height="720"
-              poster={`/video/andon/${clip.slug}.jpg`}
-              aria-labelledby={`${clip.slug}-caption`}>
-              <source src={`/video/andon/${clip.slug}.mp4`} type="video/mp4" />
-              <track kind="captions" src={`/video/andon/${clip.slug}.vtt`} srclang="en" label="English" />
-              <a href={`/video/andon/${clip.slug}.mp4`}>Download the video</a>
-            </video>
-            <figcaption id={`${clip.slug}-caption`} class="small"><b>{clip.fan} ({clip.id})</b> · {clip.caption}</figcaption>
-          </figure>
-        ))}
+        {hardwareClips.map((clip) => {
+          const asset = (ext: string) => `/video/andon/${clip.slug}.${ext}${clip.version ? `?v=${clip.version}` : ''}`;
+          return (
+            <figure>
+              <video controls playsinline preload="metadata" width="1280" height="720"
+                poster={asset('jpg')} aria-labelledby={`${clip.slug}-caption`}>
+                <source src={asset('mp4')} type="video/mp4" />
+                <track kind="captions" src={asset('vtt')} srclang="en" label="English" />
+                <a href={asset('mp4')}>Download the video</a>
+              </video>
+              <figcaption id={`${clip.slug}-caption`} class="small"><b>{clip.fan} ({clip.id})</b> · {clip.caption}</figcaption>
+            </figure>
+          );
+        })}
       </div>
       </div>
     </section>

@@ -69,16 +69,6 @@ const cardStyles = `
     height: 321px;
     object-fit: contain;
   }
-  .share-portrait {
-    position: absolute;
-    right: 56px;
-    top: 108px;
-    width: 340px;
-    height: 465px;
-    object-fit: cover;
-    object-position: center 42%;
-  }
-  .share-about .share-copy { width: 690px; }
   .share-photo { object-fit: cover; }
   .share-work-list {
     position: absolute;
@@ -103,7 +93,7 @@ const cardStyles = `
     font: 500 240px/.92 var(--sans);
     letter-spacing: -0.065em;
   }
-  .share-resume .share-copy h1 { font-size: 158px; }
+  .share-about .share-copy h1, .share-resume .share-copy h1 { font-size: 158px; }
 `;
 
 async function prepareCard(page, name, caption) {
@@ -158,11 +148,10 @@ async function prepareCard(page, name, caption) {
       card.append(visual);
     }
 
-    const photoSelector = { about: '.about-photo img', photography: '#p1 img' }[name];
-    if (photoSelector) {
-      const photo = document.querySelector(photoSelector);
+    if (name === 'photography') {
+      const photo = document.querySelector('#p1 img');
       const visual = new Image();
-      visual.className = name === 'about' ? 'share-portrait' : 'share-visual share-photo';
+      visual.className = 'share-visual share-photo';
       visual.src = photo.currentSrc || photo.src;
       await visual.decode();
       card.append(visual);
