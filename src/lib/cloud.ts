@@ -9,7 +9,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 export interface Buf { N: number; x: Float32Array; y: Float32Array; z: Float32Array; l: Float32Array; s: Uint8Array }
 export const buf = (N: number): Buf => ({ N, x: new Float32Array(N), y: new Float32Array(N), z: new Float32Array(N), l: new Float32Array(N), s: new Uint8Array(N) });
 /** A label pinned to a point in the scene; it turns with the cloud. */
-export interface Label { x: number; y: number; z: number; t: string; sig?: boolean; align?: CanvasTextAlign; tick?: boolean }
+export interface Label { x: number; y: number; z: number; t: string; sig?: boolean; align?: CanvasTextAlign; tick?: boolean; dx?: number; dy?: number }
 export interface Cam { yaw: number; pitch: number; dist: number; zoom: number; cx: number; cy: number }
 
 export class Cloud {
@@ -114,8 +114,8 @@ export class Cloud {
         g.fillStyle = lb.sig ? SIGNAL : '#8e8e8e'; g.strokeStyle = g.fillStyle;
         if (lb.tick) { g.fillRect(px - dpr, py - dpr, 2 * dpr, 2 * dpr); }
         g.textAlign = lb.align ?? 'left';
-        const dx = (lb.align === 'right' ? -8 : lb.align === 'center' ? 0 : 8) * dpr;
-        g.fillText(lb.t, px + dx, py + (lb.align === 'center' ? 14 * dpr : 0));
+        const dx = (lb.dx ?? (lb.align === 'right' ? -8 : lb.align === 'center' ? 0 : 8)) * dpr;
+        g.fillText(lb.t, px + dx, py + (lb.dy ?? (lb.align === 'center' ? 14 : 0)) * dpr);
       }
       g.restore();
     }
@@ -169,6 +169,48 @@ export function ridge(o: Buf, spec: Spec, playhead = -1, band = 0) {
     o.l[i] = l;
     o.s[i] = head ? 0 : ti >= spec.split - 0.5 ? 2 : 0;
   }
+}
+
+/** GitHub calendar, standing like GitHub's own graph: weeks left to right, Sunday on the top row.
+    Each day is a square; days with contributions are red bars that reach toward the viewer,
+    longer and brighter red with more contributions. Drag sideways to see their depth. */
+export interface Calendar { start: string; end: string; total: number; max: number; counts: number[] }
+export const CAL = { pitch: 2.7 / 53, deep: 0.22 };
+export const calHW = CAL.pitch * 0.34;
+export const calX = (week: number, weeks: number) => (week - (weeks - 1) / 2) * CAL.pitch;
+export const calY = (day: number) => (3 - day) * CAL.pitch;
+/** Width and height of the grid's squares, edge to edge. */
+export const calSpan = (weeks: number): [number, number] => [(weeks - 1) * CAL.pitch + 2 * calHW, 6 * CAL.pitch + 2 * calHW];
+export function calendar(o: Buf, d: Calendar, p = 1) {
+  const n = d.counts.length, weeks = Math.ceil(n / 7), hw = calHW, FLOOR = 16, CAP = 36;
+  const h = d.counts.map((c) => (c ? (0.12 + 0.88 * Math.sqrt(c / d.max)) * CAL.deep : 0));
+  // Every day gets a 4x4 tile; the rest of the points go to the bars, in proportion to their surface.
+  const area = h.map((v) => (v ? v * 4 + hw * 2 : 0)), sum = area.reduce((a, b) => a + b, 0) || 1;
+  const spare = Math.max(0, o.N - n * FLOOR);
+  const cnt = area.map((a) => (a ? Math.max(CAP + 16, Math.floor((a / sum) * spare)) : 0));
+  const g = (q: number, k: number) => ((q % k) / (k - 1)) * 2 - 1;
+  let i = 0;
+  for (let k = 0; k < n; k++) {
+    const cx = calX(Math.floor(k / 7), weeks), cy = calY(k % 7);
+    for (let j = 0; j < FLOOR && i < o.N; j++, i++) {
+      o.x[i] = cx + g(j, 4) * hw; o.y[i] = cy + g(Math.floor(j / 4), 4) * hw; o.z[i] = 0;
+      o.l[i] = d.counts[k] ? 0 : 0.17; o.s[i] = 0;
+    }
+    if (!h[k]) continue;
+    const top = h[k] * ease(clamp(p * 1.4 - (k / n) * 0.4));
+    const l = 0.38 + 0.62 * Math.pow(d.counts[k] / d.max, 0.55);
+    const sideN = cnt[k] - CAP, rows = Math.max(1, Math.ceil(sideN / 16));
+    for (let j = 0; j < cnt[k] && i < o.N; j++, i++) {
+      // A 6x6 face toward the viewer, then four sides in ordered rows: a solid bar, not a haze.
+      let x: number, y: number, z: number;
+      if (j >= sideN) { const q = j - sideN; x = g(q, 6) * hw; y = g(Math.floor(q / 6), 6) * hw; z = top; }
+      else { const side = j % 4, s = g(j >> 2, 4) * hw; z = ((Math.floor(j / 16) + 0.5) / rows) * top;
+        [x, y] = side === 0 ? [s, hw] : side === 1 ? [-s, -hw] : side === 2 ? [hw, -s] : [-hw, s]; }
+      o.x[i] = cx + x; o.y[i] = cy + y; o.z[i] = z;
+      o.l[i] = top > 0.002 ? l * (0.8 + 0.2 * (z / top)) : 0; o.s[i] = 2;
+    }
+  }
+  for (; i < o.N; i++) { o.x[i] = 0; o.y[i] = 0; o.z[i] = 0; o.l[i] = 0; o.s[i] = 0; }
 }
 
 export interface Stages { w: number; h: number; stages: { photos: number; v: number[] }[] }
