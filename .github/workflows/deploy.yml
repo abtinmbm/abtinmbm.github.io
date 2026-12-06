@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild so the homepage's contribution calendar picks up new commits.
+  schedule:
+    - cron: '17 9 * * *'
 
 permissions:
   contents: read
@@ -22,6 +25,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Install, build and upload
         uses: withastro/action@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
     needs: build
