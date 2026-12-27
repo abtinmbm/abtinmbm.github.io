@@ -1,0 +1,55 @@
+---
+// Daruma's control loop, drawn from firmware/components/control/balance.c and firmware/main/control_task.c in
+// github.com/abtinmbm/daruma (read 2026-12-26 at 2902847). Change it if those change.
+const L = 34, R = 236, W = 170, H = 50;
+const boxes = [
+  { x: L, y: 18, n: 'IMU', s: 'gyro + accelerometer' },
+  { x: R, y: 18, n: 'Wheel encoders', s: '1,320 counts a turn' },
+  { x: L, y: 122, n: 'Tilt filter', s: 'one steady angle', c: true },
+  { x: R, y: 122, n: 'Wheel speed', s: 'over 8 readings', c: true },
+  { x: R, y: 206, n: 'Speed loop', s: 'PI', c: true },
+  { x: L, y: 290, n: 'Angle loop', s: 'PID', c: true },
+  { x: L, y: 396, n: 'Motor drivers', s: 'same voltage to both' },
+];
+const down = (x: number, a: number, b: number) => `M${x} ${a}V${b - 1}`;
+const tipD = (x: number, y: number) => `M${x} ${y}l-4.5 -9h9z`;
+const cl = L + W / 2, cr = R + W / 2;
+---
+<svg class="dloop" viewBox="0 0 440 548" role="img"
+  aria-label="Diagram of the control loop. The IMU feeds a tilt filter, and the wheel encoders feed a wheel speed estimate. The speed goes into the speed loop, which outputs a target lean. The angle loop compares that target with the measured tilt and outputs a motor voltage. The motor drivers apply it to both motors, the robot moves, and the sensors measure it again. The filter, the speed estimate and both loops run in C on the ESP32-S3, 416 times a second.">
+  <rect class="zone" x="22" y="106" width="396" height="248" />
+  <text class="val" x="406" y="318" text-anchor="end">C code on the ESP32-S3,</text>
+  <text class="val" x="406" y="337" text-anchor="end">416 times a second</text>
+
+  <path class="w" d={`${down(cl, 68, 122)}${down(cr, 68, 122)}${down(cr, 172, 206)}${down(cl, 172, 290)}${down(cl, 340, 396)}${down(cl, 446, 484)}`} />
+  <path class="w" d={`M${R} 231H168V289`} />
+  <path class="fill" d={`${tipD(cl, 122)}${tipD(cr, 122)}${tipD(cr, 206)}${tipD(cl, 290)}${tipD(168, 290)}${tipD(cl, 396)}${tipD(cl, 484)}`} />
+  <text class="val" x="178" y="250">target</text><text class="val" x="178" y="267">lean</text>
+  <text class="val" x={cl - 9} y="236" text-anchor="end">tilt</text>
+  <text class="val" x={cl + 12} y="378">volts</text>
+
+  {boxes.map((b) => <>
+    <rect class:list={['block', { c: b.c }]} x={b.x} y={b.y} width={W} height={H} />
+    <text class="name" x={b.x + W / 2} y={b.y + 21} text-anchor="middle">{b.n}</text>
+    <text class="val" x={b.x + W / 2} y={b.y + 39} text-anchor="middle">{b.s}</text>
+  </>)}
+  <rect class="block" x={L} y="484" width={R + W - L} height="50" />
+  <text class="name" x="220" y="505" text-anchor="middle">Motors, wheels and body</text>
+  <text class="val" x="220" y="523" text-anchor="middle">the robot moves, and the sensors see it</text>
+
+  <path class="w back" d={`M${L} 509H9V43H${L - 1}M${R + W} 509H431V43H${R + W + 1}`} />
+  <path class="fill" d={`M${L} 43l-9 -4.5v9zM${R + W} 43l9 -4.5v9z`} />
+</svg>
+
+<style>
+  .dloop { display: block; width: 100%; height: auto; overflow: visible; }
+  .dloop text { font-family: var(--text); fill: var(--white); }
+  .w { fill: none; stroke: var(--white); stroke-width: 1.25; stroke-linejoin: round; }
+  .w.back { stroke: var(--g4); }
+  .fill { fill: var(--white); }
+  .block { fill: #000; stroke: var(--g4); stroke-width: 1.25; }
+  .block.c { fill: #161616; stroke: var(--white); }
+  .zone { fill: #080808; stroke: var(--g3); stroke-width: 1; stroke-dasharray: 4 4; }
+  .dloop .name { font-size: 16px; font-weight: 500; }
+  .dloop .val { font-size: 13.5px; fill: var(--dim); }
+</style>

@@ -117,6 +117,17 @@ export const projects: Project[] = [
     featured: true,
   },
   {
+    slug: 'daruma',
+    name: 'Daruma',
+    line: 'A two-wheeled robot being built to balance itself. The controller balances it in simulation; the hardware is being assembled.',
+    status: 'in progress',
+    // github.com/abtinmbm/daruma: first commit a96eb3c.
+    start: '2026-11-18T06:48:44Z',
+    href: '/projects/daruma/',
+    repo: 'https://github.com/abtinmbm/daruma',
+    featured: true,
+  },
+  {
     slug: 'dose-coach',
     name: 'Dose Coach',
     line: 'Guides a rehab workout and uses a wrist sensor to check the height and speed of each bicep curl.',
@@ -132,7 +143,7 @@ export const projects: Project[] = [
 ];
 
 /** The homepage order of featured work, and the Archive (newest first). */
-export const featuredOrder = ['andon', 'survey-executive', 'image-stitcher', 'lloyd', 'dose-coach'];
+export const featuredOrder = ['andon', 'daruma', 'survey-executive', 'image-stitcher', 'lloyd', 'dose-coach'];
 export const featured = (): Project[] => {
   const f = projects.filter((p) => p.featured);
   const rank = (p: Project) => { const i = featuredOrder.indexOf(p.slug); return i < 0 ? 99 : i; };

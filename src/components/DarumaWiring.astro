@@ -1,0 +1,71 @@
+---
+// Daruma's circuit, drawn from docs/wiring.md in github.com/abtinmbm/daruma (read 2026-12-26 at 2902847).
+// The 5 V converter isn't fitted yet, so it's dashed. Change this if the wiring changes.
+const imu = [[232, '12', 'SCK'], [256, '11', 'MOSI'], [280, '13', 'MISO'], [304, '10', 'CS'], [328, '9', 'INT1']] as const;
+const sides = [
+  { y: 372, name: 'Left motor', drv: ['15', '16'], enc: ['4', '5'] },
+  { y: 534, name: 'Right motor', drv: ['17', '8'], enc: ['6', '7'] },
+];
+const RAIL = 428;
+---
+<svg class="dw" viewBox="0 0 440 768" role="img"
+  aria-label="Circuit diagram. Eight AA cells feed a 5 amp fuse, then a switch, then a battery rail at 9.6 volts. The rail powers two DRV8871 motor drivers and a 5 volt converter, not fitted yet, which powers the ESP32-S3. The ESP32-S3 reads the LSM6DSOX IMU over SPI on GPIO 9 to 13. GPIO 15 and 16 drive the left motor's driver and 17 and 8 the right one. GPIO 4 and 5 read the left encoder and 6 and 7 the right one. GPIO 1 reads the battery voltage through a divider, and GPIO 14 reads the arm button.">
+  <path class="w" d={`M118 38H146M206 38H234M294 38H${RAIL}V608`} />
+  <rect class="block" x="0.5" y="14" width="118" height="48" />
+  <text class="pin" x="59" y="34" text-anchor="middle">8 × AA NiMH</text><text class="val" x="59" y="52" text-anchor="middle">9.6 V</text>
+  <rect class="block" x="146" y="22" width="60" height="32" /><text class="pin" x="176" y="43" text-anchor="middle">5 A fuse</text>
+  <rect class="block" x="234" y="22" width="60" height="32" /><text class="pin" x="264" y="43" text-anchor="middle">Switch</text>
+  <text class="val" x="362" y="30" text-anchor="middle">battery rail</text>
+
+  <path class="w" d={`M${RAIL} 112H340M230 112H48V175`} />
+  <circle class="dot" cx={RAIL} cy="112" r="2.8" />
+  <path class="fill" d="M48 176l-4.5 -9h9z" />
+  <rect class="block soon" x="230" y="90" width="110" height="44" />
+  <text class="pin" x="285" y="109" text-anchor="middle">5 V converter</text><text class="val" x="285" y="126" text-anchor="middle">not fitted yet</text>
+  <text class="val" x="139" y="104" text-anchor="middle">5 V</text>
+
+  <rect class="block" x="0.5" y="176" width="96" height="584" />
+  <text class="name" transform="translate(32 440) rotate(-90)" text-anchor="middle">ESP32-S3</text>
+
+  <text class="group" x="230" y="208">Tilt sensor</text>
+  <rect class="block" x="230" y="216" width="110" height="126" />
+  {imu.map(([y, g, s]) => <>
+    <path class="w" d={`M96 ${y}H230`} />
+    <text class="pin" x="88" y={y + 5} text-anchor="end">{g}</text><text class="pin" x="238" y={y + 5}>{s}</text>
+  </>)}
+  <text class="val" x="348" y="276">LSM6DSOX</text><text class="val" x="348" y="294">IMU, SPI</text>
+
+  {sides.map(({ y, name, drv, enc }) => <>
+    <text class="group" x="230" y={y + 4}>{name}</text>
+    <path class="w" d={`M96 ${y + 28}H230M96 ${y + 52}H230M340 ${y + 34}H358M340 ${y + 58}H358M${RAIL} ${y + 74}H340`} />
+    <path class="fill" d={`M168 ${y + 28}l-9 -4.5v9zM168 ${y + 52}l-9 -4.5v9z`} />
+    <circle class="dot" cx={RAIL} cy={y + 74} r="2.8" />
+    <rect class="block" x="230" y={y + 12} width="110" height="74" />
+    <text class="pin" x="285" y={y + 46} text-anchor="middle">DRV8871</text><text class="val" x="285" y={y + 64} text-anchor="middle">driver</text>
+    <circle class="w bg" cx="379" cy={y + 46} r="24" /><text class="name" x="379" y={y + 52} text-anchor="middle">M</text>
+    <path class="w" d={`M96 ${y + 102}H230M96 ${y + 122}H230`} />
+    <path class="fill" d={`M159 ${y + 102}l9 -4.5v9zM159 ${y + 122}l9 -4.5v9z`} />
+    <rect class="block" x="230" y={y + 94} width="110" height="36" /><text class="pin" x="285" y={y + 117} text-anchor="middle">Encoder</text>
+    {[[y + 28, drv[0]], [y + 52, drv[1]], [y + 102, enc[0]], [y + 122, enc[1]]].map(([py, g]) => <text class="pin" x="88" y={Number(py) + 5} text-anchor="end">{g}</text>)}
+  </>)}
+
+  <path class="w" d={`M96 706H230M340 706H${RAIL}V608M96 740H230`} />
+  <text class="pin" x="88" y="711" text-anchor="end">1</text><text class="pin" x="88" y="745" text-anchor="end">14</text>
+  <rect class="block" x="230" y="693" width="110" height="26" /><text class="pin" x="285" y="711" text-anchor="middle">Divider</text>
+  <text class="val" x="348" y="698">11 : 1</text>
+  <rect class="block" x="230" y="727" width="110" height="26" /><text class="pin" x="285" y="745" text-anchor="middle">Arm button</text>
+</svg>
+
+<style>
+  .dw { display: block; width: 100%; height: auto; overflow: visible; }
+  .dw text { font-family: var(--text); fill: var(--white); }
+  .w { fill: none; stroke: var(--white); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+  .w.bg { fill: var(--black); }
+  .block { fill: #101010; stroke: var(--white); stroke-width: 1.25; }
+  .block.soon { fill: var(--black); stroke-dasharray: 4 4; }
+  .fill, .dot { fill: var(--white); }
+  .dw .name { font-size: 18px; font-weight: 500; }
+  .dw .group { font-size: 15px; font-weight: 500; }
+  .dw .pin { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  .dw .val { font-size: 13.5px; fill: var(--dim); }
+</style>

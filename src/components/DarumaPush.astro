@@ -1,0 +1,106 @@
+---
+// The simulated 0.3 N·s push from results.csv (sim.pid.push_0p3ns_settling_after_push_s), every 8th control period.
+// src/data/daruma-push.json is made by re-running the public simulation; tilt and voltage match the repo's raw file.
+// The side views use the 3D model's real proportions, in millimetres from the axle.
+import run from '../data/daruma-push.json';
+interface Props { captionId: string }
+const { captionId } = Astro.props;
+const n = run.tilt.length, T = 4, at = (t: number) => Math.min(n - 1, Math.round(t / run.dt));
+const minus = (s: string) => s.replace('-', '−');
+const poses = [
+  { t: 0.9, l: 'Standing' }, { t: 1.05, l: 'Pushed forward' }, { t: 1.236, l: 'Leaning back' },
+  { t: 1.493, l: 'Furthest point' }, { t: 2.764, l: 'Upright again' },
+].map((p) => ({ ...p, tilt: run.tilt[at(p.t)], cm: run.x[at(p.t)] / 10, spin: (run.x[at(p.t)] / 1000 / run.r) * (180 / Math.PI) }));
+const charts = [
+  { k: 'Tilt', u: 'degrees', v: run.tilt, lo: -20, hi: 10, ticks: [-20, -10, 0, 10], band: true },
+  { k: 'Rolled', u: 'centimetres', v: run.x.map((x) => x / 10), lo: -4, hi: 14, ticks: [0, 5, 10] },
+  { k: 'Motor', u: 'volts', v: run.v, lo: -6, hi: 12, ticks: [-5, 0, 5, 10] },
+].map((c) => ({ ...c, y: (a: number) => ((c.hi - a) / (c.hi - c.lo)) * 100 }));
+---
+<figure class="dpush">
+  <div role="img" aria-labelledby={captionId}
+    aria-label="Simulated push. Five side views of the robot: standing; tipped forward 4 degrees by the push; leaning back 17 degrees as the wheels drive forward; 11 centimetres along the floor; and upright again 1.76 seconds after the push. Below, tilt, distance rolled and motor voltage over four seconds.">
+    <ol class="poses" aria-hidden="true">
+      {poses.map((p, i) => (
+        <li>
+          <svg viewBox="-62 -118 124 156">
+            {i === 1 && <path class="push" d="M-60 -43H-42M-47 -48.5L-39 -43L-47 -37.5" />}
+            <g transform={`rotate(${p.tilt})`}>
+              <rect class="p" x="-18.4" y="-24.5" width="36.8" height="36.7" />
+              <rect class="p" x="-35" y="-35.3" width="70" height="3.2" />
+              <rect class="p dimf" x="-27" y="-52.9" width="54" height="13" />
+              <path class="p" d="M-30 -35.3V-70.3M30 -35.3V-70.3" />
+              <rect class="p" x="-35" y="-73.5" width="70" height="3.2" />
+              <rect class="p dimf" x="-30.3" y="-104" width="57.4" height="30.5" />
+            </g>
+            <circle class="wh" r="33.5" />
+            <g transform={`rotate(${p.spin})`}><path class="p" d="M0 -26V26M-26 0H26" /><circle class="p" r="26" /></g>
+            <path class="fl" d="M-62 34H62" />
+          </svg>
+          <b class="num">{p.t.toFixed(2)}&nbsp;s</b>
+          <span>{p.l}</span>
+          <span class="num">{minus(p.tilt.toFixed(1))}°, {minus(p.cm.toFixed(1)).replace('−0.0', '0.0')}&nbsp;cm</span>
+        </li>
+      ))}
+    </ol>
+    <div class="charts" aria-hidden="true">
+      {charts.map((c, i) => (
+        <div class="row">
+          <p><b>{c.k}</b><span>{c.u}</span></p>
+          <div class="plot">
+            {c.ticks.map((t) => <i class:list={['g', { z: t === 0 }]} style={`top:${c.y(t)}%`}><em>{minus(String(t))}</em></i>)}
+            {c.band && <i class="band" style={`top:${c.y(1)}%;height:${c.y(-1) - c.y(1)}%`}></i>}
+            <i class="at" style={`left:${(run.push / T) * 100}%`}>{i === 0 && <em>push</em>}</i>
+            {c.band && <i class="ok" style={`left:${(2.764 / T) * 100}%`}><em>settled</em></i>}
+            <svg viewBox={`0 0 ${T} 100`} preserveAspectRatio="none"><path d={c.v.map((a, j) => `${j ? 'L' : 'M'}${(j * run.dt).toFixed(3)} ${c.y(a).toFixed(2)}`).join('')} /></svg>
+          </div>
+        </div>
+      ))}
+      <div class="xs">{[0, 1, 2, 3, 4].map((t) => <span style={`left:${(t / T) * 100}%`}>{t}{t === 4 ? ' s' : ''}</span>)}</div>
+    </div>
+  </div>
+  <slot />
+</figure>
+
+<style>
+  .dpush { margin: 0; }
+  .poses { list-style: none; margin: 0 0 var(--s6); padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .poses li { display: grid; justify-items: center; text-align: center; font: 12px/1.5 var(--mono); color: var(--dim); }
+  .poses svg { width: 100%; max-width: 210px; height: auto; overflow: visible; margin-bottom: 8px; }
+  .poses li :global(b), .poses li span { white-space: nowrap; }
+  .poses b { font-weight: 400; color: var(--white); }
+  .p { fill: none; stroke: var(--g5); stroke-width: 1.2; }
+  .p.dimf { fill: #161616; }
+  .wh { fill: rgb(0 0 0 / 0.72); stroke: var(--white); stroke-width: 2; }
+  .fl { stroke: var(--g3); stroke-width: 1; }
+  .push { fill: none; stroke: var(--sig); stroke-width: 2.4; }
+  .charts { font: 12px/1.4 var(--mono); color: var(--dim); }
+  .row { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); margin-bottom: 18px; }
+  .charts .row p { margin: 0; font: 12px/1.4 var(--mono) !important; color: var(--dim); }
+  .row p b { display: block; font-weight: 400; color: var(--white); }
+  .plot { position: relative; height: 130px; margin-left: 3em; }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot path { fill: none; stroke: var(--white); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .plot i { position: absolute; font-style: normal; }
+  .plot em { font-style: normal; white-space: nowrap; }
+  .g { left: 0; right: 0; border-top: 1px solid var(--line); }
+  .g.z { border-color: var(--g3); }
+  .g em { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); }
+  .band { left: 0; right: 0; background: rgb(255 255 255 / 0.13); }
+  .at { top: 0; bottom: 0; border-left: 1px solid var(--sig); }
+  .at em { position: absolute; bottom: 0; right: 6px; color: var(--sig); }
+  .ok { top: 0; bottom: 0; border-left: 1px dashed var(--g4); }
+  .ok em { position: absolute; bottom: 0; right: 6px; }
+  .xs { position: relative; height: 1.6em; margin-left: 10.5em; }
+  .xs span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+  .xs span:last-child { transform: translateX(-100%); }
+  @media (max-width: 599px) {
+    .poses { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 22px; }
+    .poses li { grid-column: span 2; }
+    .poses li:nth-child(4) { grid-column: 2 / span 2; }
+    .row { grid-template-columns: 1fr; gap: 6px; }
+    .row p b { display: inline; margin-right: 8px; }
+    .plot { height: 110px; margin-left: 2.4em; }
+    .xs { margin-left: 2.4em; }
+  }
+</style>

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { featured } from '../src/data/projects';
 
-const pages = ['/', '/projects/', '/projects/andon/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/survey-executive/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
+const pages = ['/', '/projects/', '/projects/andon/', '/projects/daruma/', '/projects/image-stitcher/', '/projects/lloyd/', '/projects/survey-executive/', '/projects/dose-coach/', '/about/', '/resume/', '/photography/', '/404'];
 const widths = [320, 390, 768, 1280, 1920];
 
 for (const path of pages) {

@@ -1,0 +1,213 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import DarumaLoop from '../../components/DarumaLoop.astro';
+import DarumaPush from '../../components/DarumaPush.astro';
+import DarumaPlates from '../../components/DarumaPlates.astro';
+import DarumaWiring from '../../components/DarumaWiring.astro';
+import bottomDeck from '../../assets/daruma/bottom-deck.webp';
+import cad from '../../assets/daruma/cad.webp';
+import cadInside from '../../assets/daruma/cad-inside.webp';
+import topPlate from '../../assets/daruma/top-plate.webp';
+import topPlateBelow from '../../assets/daruma/top-plate-below.webp';
+import { daruma } from '../../data/metrics';
+import { projects, statusText } from '../../data/projects';
+import '../../styles/project.css';
+
+const p = projects.find((x) => x.slug === 'daruma')!;
+---
+<Base
+  title="Daruma: a self-balancing robot, in progress | Abtin Aryanpour"
+  description="A two-wheeled self-balancing robot in progress: ESP32-S3 firmware in C, a Python simulation and a laser-cut chassis. It balances in simulation; the real robot is being assembled."
+  current="projects"
+  project="daruma"
+>
+  <article class="proj">
+    <header class="phead" data-scene="daruma" data-view="head" id="top">
+      <canvas class="mini" aria-hidden="true"></canvas>
+      <p class="pstat">{statusText[p.status]} · Since November 2026 · Solo</p>
+        <h1 data-split="chars">Daruma</h1>
+        <p class="lead">A two-wheeled robot being built to balance itself and recover from a push. It balances in simulation so far, and the real one is being assembled.</p>
+    </header>
+
+    <section class="told" data-scene="daruma" data-view="told" aria-label="The project in three steps">
+      <div class="stage">
+        <canvas class="mini" aria-hidden="true"></canvas>
+        <p class="say">Two wheels can’t stand up on their own. The robot has to keep driving them back under its weight.</p>
+        <p class="say">In simulation, a push knocks it forward. The wheels race ahead to catch it, and it swings back by {daruma.peakTilt}.</p>
+        <p class="say">It’s within 1° of upright again {daruma.settlePush} after the push. The real robot hasn’t tried yet.</p>
+        <p class="src">The robot’s 3D model, drawn from its measured parts and moved by a simulated {daruma.push} push. Floor lines are 5&nbsp;cm apart. Drag to turn it.</p>
+        <p class="live" aria-hidden="true" data-live></p>
+      </div>
+    </section>
+
+    <section class="summary calm" aria-label="Summary">
+      <div class="top-in">
+        <p class="key"><span class="key-n">{daruma.falls}</span><span class="key-l">simulated test cases ended in a fall, most of them with a wrong mass, motor, battery or sensor angle on purpose. <b>The real robot hasn’t balanced yet.</b></span></p>
+        <dl class="facts">
+          <div><dt>Status</dt><dd><StatusBadge slug="daruma" /> Being assembled. The motors haven’t been powered yet.</dd></div>
+          <div><dt>Role</dt><dd>Solo. I’m doing all of it: the simulation, the firmware, the chassis and the wiring.</dd></div>
+          <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Daruma on GitHub</a></dd></div>
+        </dl>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#hardware">Hardware</a><a href="#limits">Limits</a></nav>
+      </div>
+    </section>
+
+    <section class="part tile first" aria-labelledby="why-h" data-win="Overview">
+      <div class="tb"><span class="t">// 01 · overview</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Overview"><i></i></button></div>
+      <div class="in col">
+      <h2 id="why-h" class="visually-hidden">What it is and where it stands</h2>
+      <p class="intro">A Daruma is a round Japanese doll that rolls upright when you tip it over. This robot is meant to do the same on two wheels, with nothing else holding it up.</p>
+      <p>I’m writing and testing the software against a simulation while the hardware comes together, so the first power-up starts from code that already works on a model of the robot.</p>
+      <figure class="wide">
+        <Picture src={bottomDeck} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 800, 1200]} sizes="(max-width: 820px) 92vw, 80vw" alt="The bottom deck from above: a clear plate with a tyre at each end, a breadboard carrying the ESP32-S3 in the middle, a blue motor driver on each side of it, and loose coloured wires around the edges." />
+        <figcaption class="small">The bottom deck on December 26, 2026: the ESP32-S3 on its breadboard, a motor driver at each end and the motors underneath. The wires aren’t tied down yet.</figcaption>
+      </figure>
+      <table class="facts-table">
+        <caption>Where it stands on December 26, 2026.</caption>
+        <thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Simulation and controller</th><td>Done. Balances in simulation</td></tr>
+          <tr><th scope="row">Firmware</th><td>Written and tested on a PC. The control loop hasn’t run on the robot</td></tr>
+          <tr><th scope="row">Encoders and tilt sensor</th><td>Tested on the bench</td></tr>
+          <tr><th scope="row">Bottom deck</th><td>Built and wired</td></tr>
+          <tr><th scope="row">Top deck</th><td>In progress. Waiting for a new 5&nbsp;V converter, after a pin broke off the first one</td></tr>
+          <tr><th scope="row">Motors and balancing</th><td>Not started</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="how" class="part tile" aria-labelledby="how-h" data-win="How it works" data-reveal>
+      <div class="tb"><span class="t">// 02 · how it works</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize How it works"><i></i></button></div>
+      <div class="in col">
+      <h2 id="how-h">Driving the wheels to stay under the weight</h2>
+      <p>If the robot tips forward, the wheels have to drive forward to get back underneath it. The firmware is built to decide how hard to drive them {daruma.loopHz} times a second.</p>
+      <ol class="steps">
+        <li><p><b>Measure.</b> The IMU (a motion sensor) gives turning speed and the direction of gravity. Encoders on the motors count how far the wheels have turned.</p></li>
+        <li><p><b>Work out the tilt.</b> The gyro drifts over time, and the accelerometer is thrown off whenever the robot moves. A filter combines them into one steady angle.</p></li>
+        <li><p><b>Pick a lean.</b> The speed loop looks at how fast the robot is rolling. To slow down it asks for a slight lean the other way.</p></li>
+        <li><p><b>Drive.</b> The angle loop turns the gap between the real tilt and that lean into a motor voltage, the same for both wheels.</p></li>
+      </ol>
+      <figure>
+        <DarumaLoop />
+        <figcaption class="small">The control loop. The angle loop is a PID controller: its output depends on the error, how long it has lasted and how fast it’s changing. The speed loop (PI) uses only the first two.</figcaption>
+      </figure>
+      <p>The motors stay off until I hold a button for a second and let go. A fall, a missed sensor reading, a low battery or a blocked wheel turns them off again.</p>
+      </div>
+    </section>
+
+    <section id="data" class="part tile" aria-labelledby="data-h" data-win="The data" data-reveal>
+      <div class="tb"><span class="t">// 03 · the data</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize The data"><i></i></button></div>
+      <div class="in col">
+      <h2 id="data-h">The data and the method</h2>
+      <dl class="defs">
+        <div><dt>Where the data came from</dt><dd>There’s no recorded balancing yet, so the balancing data comes from a physics simulation I wrote in Python. The wheel size, the wheel mass and most part masses are measured on the real parts. The motor strength, the inertias and the sensor noise are still estimates. The simulated IMU has noise and a constant error added, as a real one would.</dd></div>
+        <div><dt>What was tuned and what was scored</dt><dd>The controller’s gains, the numbers that set how strongly it reacts, came from an automatic search over {daruma.cases} simulated cases. The {daruma.falls} falls are on those same cases, so nothing was held back. The real test is the robot itself.</dd></div>
+        <div><dt>What kind of method it is</dt><dd>It isn’t machine learning. It’s classic feedback control: two PID loops, one inside the other, with fixed gains.</dd></div>
+        <div><dt>What it outputs</dt><dd>One motor voltage, {daruma.loopHz} times a second. The results below come from the tilt that voltage leads to: whether the robot falls, and how long it takes to get back within 1° of upright.</dd></div>
+      </dl>
+      </div>
+    </section>
+
+    <section id="results" class="part tile" aria-labelledby="results-h" data-win="Results" data-reveal>
+      <div class="tb"><span class="t">// 04 · results</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Results"><i></i></button></div>
+      <div class="in col">
+      <h2 id="results-h">It recovers from a push in simulation</h2>
+      <p>These results are all simulated. A push is measured in newton-seconds (N·s), force multiplied by time.</p>
+      <div class="fig wide">
+        <DarumaPush captionId="push-cap">
+          <figcaption id="push-cap" class="small">A simulated {daruma.push} push at 1&nbsp;second. It tips the robot forward, and the motors go to full voltage to get the wheels ahead of it. The robot rolls {daruma.rolled}, leaning back as it brakes, then returns to about where it started. It counts as settled once it stays within 1° of upright. The side views are drawn to the robot’s real proportions.</figcaption>
+        </DarumaPush>
+      </div>
+      <table class="facts-table">
+        <caption>Simulated, with the current model and gains.</caption>
+        <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Falls in {daruma.cases} cases, most with a wrong mass, motor, battery or sensor angle</th><td class="num">0</td></tr>
+          <tr><th scope="row">Largest push it recovers from</th><td><span class="num">{daruma.maxPush}</span>, or <span class="num">{daruma.maxPushWorst}</span> if the motors’ spinning parts are as heavy as I expect at most</td></tr>
+          <tr><th scope="row">Back within 1° after a {daruma.push} push</th><td class="num">{daruma.settlePush}</td></tr>
+          <tr><th scope="row">Back within 1° from a 10° start</th><td><span class="num">{daruma.settle10}</span>, or <span class="num">{daruma.settle10Worst}</span> in the worst case</td></tr>
+          <tr><th scope="row">Average (RMS) tilt while standing still</th><td class="num">{daruma.standing}</td></tr>
+        </tbody>
+      </table>
+      <table class="facts-table">
+        <caption>Measured on the real parts, on the bench.</caption>
+        <thead><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Encoder counts for 10 wheel turns by hand</th><td><span class="num">{daruma.countsLeft}</span> and <span class="num">{daruma.countsRight}</span>, against {daruma.countsExpected} expected</td></tr>
+          <tr><th scope="row">IMU readings</th><td><span class="num">{daruma.imuRate}</span> a second, none missed. The nominal rate is {daruma.loopHz}</td></tr>
+        </tbody>
+      </table>
+      <p>The firmware’s control code also runs on a PC, where it has to give exactly the same numbers as the Python version. All {daruma.tests} automated tests pass.</p>
+      </div>
+    </section>
+
+    <section id="hard" class="part tile" aria-labelledby="hard-h" data-win="What was hard" data-reveal>
+      <div class="tb"><span class="t">// 05 · what was hard</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize What was hard"><i></i></button></div>
+      <div class="in col">
+      <h2 id="hard-h">What was hard</h2>
+      <h3>The motors twitched while standing still</h3>
+      <p>Between two readings a wheel barely moves, so the encoder jumps by a whole count or not at all. The speed estimate jumped with it, and so did the motor voltage. Measuring speed over 8 readings instead of 1 cut those jumps from {daruma.jumpBefore} to {daruma.jumpAfter} in simulation.</p>
+      <h3>Zero isn’t off</h3>
+      <p>Each motor driver has two inputs. If one is held high while the other drops to zero, the motor runs at full power. So stopping isn’t a command of zero: the firmware switches off all four input pins in the same instant, and resistors hold them low.</p>
+      <h3>A better model gave a worse number</h3>
+      <p>The first simulation recovered from a {daruma.oldMaxPush} push. Then I measured the wheels, which were smaller than listed, and added the weight of the motors’ spinning parts. With new gains the limit is {daruma.maxPush}, which is lower but closer to the real robot.</p>
+      </div>
+    </section>
+
+    <section id="hardware" class="part tile" aria-labelledby="hw-h" data-win="Hardware" data-reveal>
+      <div class="tb"><span class="t">// 06 · hardware</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Hardware"><i></i></button></div>
+      <div class="in col">
+      <h2 id="hw-h">Two plates and one circuit</h2>
+      <p>The robot is two laser-cut acrylic plates, {daruma.plate} each, held 35&nbsp;mm apart. I didn’t draw them by hand. A Python script places every hole from the measured parts and checks that nothing overlaps before writing the file for the laser cutter.</p>
+      <figure class="duo wide">
+        <Picture src={cad} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="CAD model of the whole robot: two clear blue decks on black posts, the battery pack strapped on top, and two motors with large wheels underneath." />
+        <Picture src={cadInside} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="CAD model with the top deck removed: the ESP32-S3 on its breadboard, with a motor driver at each end." />
+        <figcaption class="small">The CAD model, whole and with the top deck off. It uses the same measurements as the plates, and I used it to check that everything fits before cutting. It still shows the first 5&nbsp;V converter.</figcaption>
+      </figure>
+      <figure class="duo wide">
+        <DarumaPlates name="top" />
+        <DarumaPlates name="bottom" />
+        <figcaption class="small">The top plate and the bottom plate, front edge up, drawn from the same measurements the laser cutter used. White lines are cut. Grey lines are engraved outlines that show where each part goes, except the dashed one, which only marks the fuse’s space. The plus and minus outlines are the battery connectors.</figcaption>
+      </figure>
+      <figure class="duo wide shots">
+        <Picture src={topPlate} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="The top plate from above: an empty black battery holder under two crossed straps, a red rocker switch and a fuse holder on the left, and two brass posts on the right." />
+        <Picture src={topPlateBelow} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="The top plate from below: the crossed straps, two orange five-way lever connectors on the right, and a red and a black wire running to them from the back of the switch." />
+        <figcaption class="small">The unfinished top plate from above and below. The brass posts will hold the IMU. The orange connectors share out battery plus and minus, and so far only the switch is wired to them.</figcaption>
+      </figure>
+      <h3>The circuit</h3>
+      <p>The motors run straight from the battery through their drivers. The ESP32-S3 will get its own 5&nbsp;V from a small converter.</p>
+      <figure class="dw-fig">
+        <DarumaWiring />
+        <figcaption class="small">The circuit as designed, drawn from the pin map. Numbers are ESP32-S3 pins. Ground wires and small parts are left out.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
+      <div class="tb"><span class="t">// 07 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+      <div class="in col">
+      <h2 id="short-h">Where it falls short, and what’s next</h2>
+      <p>It hasn’t balanced yet, and nothing here proves it will. The simulation leaves out wheel slip, turning and loose gears, and the weight of the motors’ spinning parts is a guess that changes the push result a lot.</p>
+      <p>Next is fitting the new converter, closing the two decks and running the motors with the wheels off the ground. Then come the first balance, measurements on the real robot, and a second controller, a linear-quadratic regulator (LQR), compared with this one on the same tests.</p>
+      </div>
+    </section>
+
+    <nav class="onward tile" data-win="Next project" aria-label="Code and next project">
+      <div class="tb"><span class="t">// end · code and next project</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Next project"><i></i></button></div>
+      <div class="in">
+      <p class="built">Being built with C, ESP-IDF and FreeRTOS on an ESP32-S3, and Python for the simulation and the chassis.</p>
+      <a href={p.repo}><Icon name="github" /> Daruma’s code on GitHub</a>
+      <a href="/projects/survey-executive/">Next project: Survey Executive</a>
+      </div>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .dw-fig { max-width: 34rem; }
+  .shots :global(img) { aspect-ratio: 3 / 2; object-fit: cover; }
+</style>

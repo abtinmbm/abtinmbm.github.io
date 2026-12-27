@@ -320,3 +320,38 @@ export function curls(o: Buf, d: Curls, p = 1) {
   const done = d._reps.filter((r) => r <= T).length;
   return { reps: done, total: d._reps.length, angle: Math.round(d.angle[Math.round(T)]), t: (T * d.dt) };
 }
+
+/** Daruma: the robot's 3D model, moved by the simulated 0.3 N·s push. pts holds x, y, z (tenths of a millimetre from the
+    axle; x is forward), brightness and whether the point turns with the wheels. */
+export interface PushRun { dt: number; push: number; r: number; tilt: number[]; x: number[]; v: number[]; pts: number[] }
+export const DARUMA = { scale: 8.4, floor: -0.62, end: 3.2, com: 0.0432 };
+const noise = (q: number) => { const v = Math.sin(q * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+export function daruma(o: Buf, d: PushRun, p = 1) {
+  const { scale: S, floor, end, com } = DARUMA, T = clamp(p) * end, k = Math.min(d.tilt.length - 1.001, T / d.dt), i0 = Math.floor(k), f = k - i0;
+  const deg = lerp(d.tilt[i0], d.tilt[i0 + 1], f), x0 = lerp(d.x[i0], d.x[i0 + 1], f) / 1000;
+  const a = (deg * Math.PI) / 180, w = x0 / d.r, ca = Math.cos(a), sa = Math.sin(a), cw = Math.cos(w), sw = Math.sin(w);
+  const nBot = Math.min(d.pts.length / 5, Math.floor(o.N * 0.83)), nArrow = Math.floor(o.N * 0.025), nFloor = o.N - nBot - nArrow;
+  const Y = (y: number) => floor + (y + d.r) * S;
+  for (let i = 0; i < nBot; i++) { // the robot: the body leans about the axle, the wheels roll without slipping
+    const j = i * 5, px = d.pts[j] / 1e4, py = d.pts[j + 1] / 1e4, spin = d.pts[j + 4] === 1, c = spin ? cw : ca, s = spin ? sw : sa;
+    o.x[i] = (px * c + py * s + x0) * S; o.y[i] = Y(py * c - px * s); o.z[i] = (d.pts[j + 2] / 1e4) * S;
+    o.l[i] = d.pts[j + 3] / 100; o.s[i] = 0;
+  }
+  // The push: an arrow at the height of the body's centre of mass, in the signal colour.
+  const near = T < d.push ? clamp((T - 0.45) / 0.55) : 1, on = T > 0.45 && T < d.push + 0.35, tip = (x0 - 0.05 - (1 - near) * 0.05) * S;
+  for (let q = 0; q < nArrow; q++) {
+    const i = nBot + q, u = noise(q), head = q % 2 === 0;
+    const back = head ? Math.sqrt(u) * 0.02 : 0.018 + u * 0.05, wide = head ? back * 0.5 : 0.002, ang = noise(q + 0.5) * Math.PI * 2;
+    o.x[i] = tip - back * S; o.y[i] = Y(com) + Math.cos(ang) * wide * S; o.z[i] = Math.sin(ang) * wide * S;
+    o.l[i] = on ? 1 : 0; o.s[i] = 2;
+  }
+  // The floor: a line every 5 cm, so the distance rolled can be read.
+  const nx = 13, nz = 9, hx = 0.3, hz = 0.2;
+  for (let q = 0; q < nFloor; q++) {
+    const i = nBot + nArrow + q, L = q % (nx + nz), t = Math.floor(q / (nx + nz)) / (nFloor / (nx + nz)) * 2 - 1;
+    const across = L < nx, x = across ? (L / (nx - 1)) * 2 * hx - hx : t * hx, z = across ? t * hz : ((L - nx) / (nz - 1)) * 2 * hz - hz;
+    o.x[i] = x * S; o.y[i] = floor; o.z[i] = z * S; o.s[i] = 0;
+    o.l[i] = 0.2 * clamp(1.25 - Math.hypot(x / hx, z / hz) * 0.8);
+  }
+  return { t: T, tilt: deg, cm: x0 * 100 };
+}

@@ -25,20 +25,21 @@ const projectEntries: Entry[] = [
     ],
   },
   {
+    title: 'Daruma: self-balancing robot (in progress)', href: '/projects/daruma/',
+    meta: 'C, ESP32-S3, FreeRTOS, Python', when: 'Nov. 2026 – Present',
+    points: [
+      'Building a two-wheeled balancing robot on two laser-cut decks; drivers wired, IMU and encoders bench-tested.',
+      'Wrote the C firmware: SPI IMU, 416 Hz cascaded PID, and a fault shutoff that turns off all motor outputs at once.',
+      'Tuned the controller in a Python simulation (recovers from 0.44 N·s pushes) and checked the C code against it.',
+    ],
+  },
+  {
     title: 'Dose Coach: wrist-sensor exercise coach', href: '/projects/dose-coach/',
     meta: 'C++, Arduino UNO R4, I2C, Accelerometer', when: 'November 2026',
     points: [
       'Built the hardware, firmware and tests for a 4-person team’s handheld rehab coach that logs every set.',
       'Wrote C++ firmware that turns wrist accelerometer readings into elbow angle and judges each bicep curl by height and speed, sorting 80 of 80 test reps correctly across 2 people.',
       'Replaced an LCD library that froze the board with custom I2C code, and added sensor health checks with tap fallback and screen auto-reconnect, passing 7 of 7 injected-failure tests.',
-    ],
-  },
-  {
-    title: 'CyberShield: full-stack discussion forum', href: 'https://github.com/abtinmbm/cybershield',
-    meta: 'Python, Django, JavaScript, Tailwind CSS', when: '2025',
-    points: [
-      'Built a full-stack forum as the only developer on a 3-person team using Django, jQuery (AJAX) and SQLite, winning 1st of 32 teams at CNLC 2025.',
-      'Secured accounts with Django auth, CSRF protection, reCAPTCHA and moderator roles, and deployed on AWS.',
     ],
   },
 ];
@@ -74,7 +75,8 @@ const awards = [
 ];
 const skills = [
   ['Languages', 'C, Python, C++, Java, JavaScript, SQL'],
-  ['Embedded and DSP', 'Pico SDK, Arduino, Arm Cortex-M33, PIO, DMA, I2S, I2C, ADC, PWM, FFT, soldering'],
+  ['Embedded and DSP', 'ESP32, FreeRTOS, Pico SDK, Arduino, Cortex-M33, SPI, I2C, I2S, ADC, PWM, FFT, PID'],
+  ['Hardware build', 'Soldering, breadboarding, continuity testing, caliper measurement, laser-cut part design (DXF)'],
   ['ML and vision', 'PyTorch, scikit-learn, OpenCV, NumPy, CNNs, Gaussian mixtures, int8 quantization, RANSAC'],
   ['Tools and platforms', 'Git, GitHub Actions (CI), CMake, pytest, Django, SQLite, AWS EC2'],
 ];
@@ -159,7 +161,7 @@ const skills = [
         <Win title="Resume — PDF preview" name="PDF preview" inClass="pdf-preview">
         <a class="sheet sunken" href={pdf} target="_blank" rel="noopener">
           <Picture src={pdfPage} formats={['avif', 'webp']} fallbackFormat="webp" widths={[700, 1100, 1700]} sizes="(max-width: 899px) 100vw, 60vw"
-            alt="The one-page resume PDF: education, technical skills, experience (Waterloo Aerial Robotics Group: the image stitcher, swarm spacing and the survey executive) and projects (Andon, Dose Coach and CyberShield)." loading="lazy" />
+            alt="The one-page resume PDF: education, technical skills, experience (Waterloo Aerial Robotics Group: the image stitcher, swarm spacing and the survey executive) and projects (Andon, Daruma and Dose Coach)." loading="lazy" />
         </a>
         <p class="small dim">The same page as the PDF. Click it to open the PDF, where the links work.</p>
         </Win>

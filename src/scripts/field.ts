@@ -1,13 +1,13 @@
-// Drives the point cloud from scroll. Sections carry data-scene (andon, survey, stitcher, lloyd, dose)
+// Drives the point cloud from scroll. Sections carry data-scene (andon, daruma, survey, stitcher, lloyd, dose)
 // and data-view (hero, chapter, head, told). Desktop: one fixed canvas, sections morph into each other.
 // Phones, touch and reduced motion ("stacked"): each section draws its own small cloud, no pinning.
 import { gsap } from 'gsap';
 import * as P from '../lib/cloud';
 import { stacked, reduce, boot } from './shell';
 
-type Key = 'commits' | 'andon' | 'survey' | 'stitcher' | 'lloyd' | 'dose';
+type Key = 'commits' | 'andon' | 'daruma' | 'survey' | 'stitcher' | 'lloyd' | 'dose';
 type View = 'hero' | 'chapter' | 'head' | 'told';
-const FILES: Record<Key, string> = { commits: 'commits', andon: 'andon-spec', survey: 'survey-run', stitcher: 'stitch-stages', lloyd: 'lloyd-run', dose: 'dose-curls' };
+const FILES: Record<Key, string> = { commits: 'commits', andon: 'andon-spec', daruma: 'daruma-push', survey: 'survey-run', stitcher: 'stitch-stages', lloyd: 'lloyd-run', dose: 'dose-curls' };
 
 const sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
 if (sections.length) start();
@@ -90,6 +90,10 @@ async function start() {
         P.ridge(o, data.andon, h, view === 'told' ? band : 0);
         return view === 'hero' ? '' : secs(h);
       }
+      case 'daruma': { // on the page's head the run repeats in real time; elsewhere it follows the scroll
+        const r = P.daruma(o, data.daruma, view === 'head' && !reduce() ? ((t % 5) + 0.3) / P.DARUMA.end : p);
+        return `${r.t.toFixed(1)} s · tilt ${r.tilt.toFixed(1).replace('-', '−')}° · rolled ${r.cm.toFixed(0).replace('-', '−')} cm · simulated`;
+      }
       case 'stitcher': return `${P.stitch(o, data.stitcher, p)} photos placed · simulated mission, 3 drones`;
       case 'lloyd': return `iteration ${P.lloyd(o, data.lloyd, p)} of ${data.lloyd.iterations} · simulated`;
       case 'survey': { const r = P.survey(o, data.survey, p); return `${r.covered.toFixed(0)}% covered · ${r.done}/${r.total} missions · simulated`; }
@@ -99,6 +103,7 @@ async function start() {
   const CAM: Record<Key, Partial<Record<View, P.Cam>>> = {
     commits: { hero: { yaw: 0, pitch: 0, cx: 0.5, cy: 0.4, zoom: 1, dist: 20 }, chapter: { yaw: -0.5, pitch: 0.5, cx: 0.665, cy: 0.5, zoom: 0.8, dist: 4.6 } },
     andon: { hero: { yaw: -0.3, pitch: 0.5, cx: 0.5, cy: 0.36, zoom: 1.05, dist: 4.6 }, chapter: { yaw: -0.55, pitch: 0.55, cx: 0.665, cy: 0.5, zoom: 0.78, dist: 4.6 } },
+    daruma: { chapter: { yaw: 0.62, pitch: 0.24, cx: 0.64, cy: 0.5, zoom: 0.55, dist: 5.2 } },
     survey: { chapter: { yaw: -0.1, pitch: 1.0, cx: 0.665, cy: 0.5, zoom: 0.5, dist: 4.6 } },
     stitcher: { chapter: { yaw: -0.12, pitch: 0.98, cx: 0.665, cy: 0.5, zoom: 0.6, dist: 4.6 } },
     lloyd: { chapter: { yaw: 0.28, pitch: 1.05, cx: 0.665, cy: 0.5, zoom: 0.58, dist: 4.6 } },

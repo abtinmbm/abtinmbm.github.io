@@ -329,3 +329,39 @@ export const dose = {
   curlPeaks: '117–124°',
   curlTimes: '2.4–3.4 s',
 };
+
+export const daruma = {
+  // github.com/abtinmbm/daruma README and results/results.csv, read 2026-12-26 at 2902847. In progress: every
+  // balancing number is SIMULATED (December model, rows of 2026-12-26). Nothing has balanced on the real robot.
+  // sim.pid.scenarios_fallen: 0 of 25, the same cases the gains were tuned on. 22 of the 25 change a value.
+  falls: '0 / 25',
+  cases: '25',
+  // sim.pid.settling_10deg_s, and _worst_inertia_s
+  settle10: '0.30 s',
+  settle10Worst: '1.08 s',
+  // sim.pid.max_recovered_push_ns, and _worst_inertia_ns
+  maxPush: '0.44 N·s',
+  maxPushWorst: '0.32 N·s',
+  // sim.pid.push_0p3ns_settling_after_push_s
+  push: '0.3 N·s',
+  settlePush: '1.76 s',
+  // sim.pid.standing_tilt_rms_deg
+  standing: '0.20°',
+  // November model (2026-11-18 rows): largest push, and voltage step RMS with a 1- and an 8-period speed window
+  oldMaxPush: '1.01 N·s',
+  jumpBefore: '0.89 V',
+  jumpAfter: '0.15 V',
+  // The same run re-made from the public code at 2902847; matches the raw CSV to 1e-6 (docs/daruma-data/run.py).
+  peakTilt: '16.7°',
+  rolled: '11 cm',
+  // Bench, real hardware: hw.encoder.*_ten_turns_counts, hw.imu.sample_rate_hz
+  countsLeft: '13,200',
+  countsRight: '13,226',
+  countsExpected: '13,200',
+  imuRate: '429',
+  // params.py loop_hz; CI run of 97cb08c: 562 passed
+  loopHz: '416',
+  tests: '562',
+  // chassis.py
+  plate: '124 × 70 mm',
+};
