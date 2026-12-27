@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import portrait from '../assets/photos/abtin-portrait.jpg';
 import { featured, statusText, type Project } from '../data/projects';
 import cal from '../../public/data/commits.json';
-import { andon, survey, stitcher, lloyd, dose } from '../data/metrics';
+import { andon, daruma, survey, stitcher, lloyd, dose } from '../data/metrics';
 
 const work = featured();
 const person = {
@@ -32,6 +32,15 @@ const chapters: Record<string, { scene: string; line: string; facts: [string, st
       [andon.meanAuc, `Mean AUC on the held-out DCASE 2020 set, against ${andon.baselineAuc} for the challenge baseline`],
     ],
     when: 'October–December 2026. Python, PyTorch, C on the Pico SDK',
+  },
+  daruma: {
+    scene: 'daruma',
+    line: 'A two-wheeled robot being built to balance itself and recover from a push. So far it balances in simulation; the real one is being assembled.',
+    facts: [
+      [daruma.falls, 'Simulated test cases that ended in a fall, most with a wrong mass, motor, battery or sensor angle'],
+      [daruma.maxPush, 'Largest push it recovers from, simulated'],
+    ],
+    when: 'Since November 2026. C on an ESP32-S3, simulation in Python. It hasn’t balanced for real yet',
   },
   'survey-executive': {
     scene: 'survey',

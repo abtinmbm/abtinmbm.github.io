@@ -8,6 +8,7 @@ const pages = {
   home: ['/', 'Computer Engineering · University of Waterloo'],
   projects: ['/projects/', 'Featured projects and earlier work'],
   andon: ['/projects/andon/', 'Recorded fan audio · loudness over time'],
+  daruma: ['/projects/daruma/', 'Self-balancing robot, in progress · 3D model'],
   'image-stitcher': ['/projects/image-stitcher/', 'Simulated drone photos · GPS-aligned map'],
   lloyd: ['/projects/lloyd/', 'Simulated drone swarm · Voronoi cells'],
   'survey-executive': ['/projects/survey-executive/', 'Simulated drone survey · routes and photo coverage'],
@@ -78,11 +79,11 @@ const cardStyles = `
     margin: 0;
     padding: 0;
     list-style: none;
-    font: 500 32px/1.1 var(--sans);
+    font: 500 30px/1.1 var(--sans);
     letter-spacing: -0.025em;
   }
   .share-work-list li {
-    padding: 13px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--line);
   }
   .share-code {

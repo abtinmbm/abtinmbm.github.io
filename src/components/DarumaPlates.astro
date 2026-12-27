@@ -1,0 +1,40 @@
+---
+// The two chassis plates (version 2, the ones on the robot), from sim/src/daruma/chassis.py in github.com/abtinmbm/daruma,
+// exported to src/data/daruma-plates.json. Millimetres, front edge at the top.
+import data from '../data/daruma-plates.json';
+interface Props { name: 'top' | 'bottom' }
+const { name } = Astro.props;
+const p = data.plates.find((x) => x.name === name)!;
+const hx = data.w / 2, hy = data.d / 2, r = data.corner;
+type S = { c?: number[]; r?: number[]; w: string };
+const cuts = p.cuts as S[], engrave = p.engrave as S[], foot = p.foot as unknown as Record<string, S>;
+const notch = p.notches as [number, number, number, number][];
+const back = notch.filter((k) => k[3] < 0), front = notch.filter((k) => k[3] > 0);
+const outline = `M${-hx + r} ${-hy}` + front.map(([x, w, d]) => `H${x - w / 2}V${-hy + d}H${x + w / 2}V${-hy}`).join('')
+  + `H${hx - r}A${r} ${r} 0 0 1 ${hx} ${-hy + r}V${hy - r}A${r} ${r} 0 0 1 ${hx - r} ${hy}`
+  + back.map(([x, w, d]) => `H${x + w / 2}V${hy - d}H${x - w / 2}V${hy}`).join('') + `H${-hx + r}A${r} ${r} 0 0 1 ${-hx} ${hy - r}V${-hy + r}A${r} ${r} 0 0 1 ${-hx + r} ${-hy}Z`;
+const labels: [string, number, number, string?][] = name === 'top'
+  ? [['8 × AA holder', 0, -1], ['IMU', 48.2, -11.5], ['Fuse', -44.7, 17], ['+', 38, -23.8], ['−', 38, 26.2], ['5 V', 1, 21]]
+  : [['ESP32-S3 on a breadboard', 0, 1.2], ['Left', -51.6, 4.4], ['driver', -51.6, 8.8], ['Right', 51.6, -8], ['driver', 51.6, -3.6]];
+const label = name === 'top'
+  ? 'Drawing of the top plate, 124 by 70 millimetres: cut-outs for the switch, two crossed battery straps, the fuse tie, power wires and the IMU, with engraved outlines for the battery holder, the IMU, two power connectors and the 5 volt regulator.'
+  : 'Drawing of the bottom plate, 124 by 70 millimetres: four corner holes, eight motor bracket holes and a cable notch in the front and back edges, with engraved outlines for the breadboard and the two motor drivers.';
+---
+<svg class="dplate" viewBox="-64 -37 128 74" role="img" aria-label={label}>
+  <path class="edge" d={outline} />
+  {engrave.map((s) => s.r && <rect class="en" x={s.r[0] - s.r[2] / 2} y={-s.r[1] - s.r[3] / 2} width={s.r[2]} height={s.r[3]} />)}
+  {name === 'top' && foot['fuse holder'].r && (([x, y, w, h]) => <rect class="ft" x={x - w / 2} y={-y - h / 2} width={w} height={h} />)(foot['fuse holder'].r!)}
+  {cuts.map((s) => s.c ? <circle class="cut" cx={s.c[0]} cy={-s.c[1]} r={s.c[2]} />
+    : <rect class="cut" x={s.r![0] - s.r![2] / 2} y={-s.r![1] - s.r![3] / 2} width={s.r![2]} height={s.r![3]} rx={s.r![4]} />)}
+  {name === 'top' && <text x="-46" y="-17.2" text-anchor="middle">Switch</text>}
+  {labels.map(([t, x, y]) => <text x={x} y={y} text-anchor="middle">{t}</text>)}
+</svg>
+
+<style>
+  .dplate { display: block; width: 100%; height: auto; }
+  .edge { fill: #0b0b0b; stroke: var(--white); stroke-width: 0.5; }
+  .cut { fill: #000; stroke: var(--white); stroke-width: 0.4; }
+  .en { fill: none; stroke: var(--g3); stroke-width: 0.35; }
+  .ft { fill: none; stroke: var(--g3); stroke-width: 0.35; stroke-dasharray: 1.2 1; }
+  text { font: 3.7px var(--text); fill: var(--g5); }
+</style>
