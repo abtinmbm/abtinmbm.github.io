@@ -52,7 +52,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <div class="in col">
       <h2 id="why-h" class="visually-hidden">What it does</h2>
       <p class="intro">The team had a planner that splits a field into routes, a link to the drones, and a stitcher that builds the map. Nothing ran a whole survey, and nothing checked the field was actually covered. This executive does both.</p>
-      <p>It sends each drone its route one point at a time, works out what ground every photo really saw, and sends drones back to fill any gaps. If a drone goes quiet, the drones still flying split its unflown points between them.</p>
+      <p>It sends each drone its route one point at a time, works out what ground every photo really saw, and sends drones back to fill any gaps. If a drone goes quiet or gets stuck, the drones still flying split its queued points between them.</p>
       <div class="fig wide">
         <SurveyReplay captionId="sv-cap">
           <figcaption id="sv-cap" class="small">One simulated survey: {survey.drones} drones over an {survey.field.replace(' ', ' ')} field. Drone 2 is shut off partway and the others take over its queued points. Every first-round photo from drone 1 is rejected, so a gap opens and one reshoot pass fills it. The point drone 2 was flying to when it was shut off stays with it, so no two drones are sent to the same spot; the photos around it still cover that ground, so the run ends at 59 of 60 missions, 100% covered. The shaded area is ground covered by photos that count. Sped up: the simulated drones fly at {survey.simSpeed.replace(' ', ' ')}.</figcaption>
@@ -123,7 +123,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <h3>“Sent” isn’t “accepted”</h3>
       <p>The send call only says the message went out. A busy drone can turn it down, so the executive trusts what each drone reports back, and resends if a point never shows up.</p>
       <h3>Checking the checkers</h3>
-      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. The wrong claims were turned down with reasons.</p>
+      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. The wrong claims were turned down with reasons. Two teammates then left 16 comments over two rounds of team review. I fixed and answered all of them, and the re-review is still to come.</p>
       </div>
     </section>
 

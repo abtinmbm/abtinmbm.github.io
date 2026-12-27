@@ -236,10 +236,10 @@ export const lloyd = {
 };
 
 export const survey = {
-  // All simulated. Survey executive, UWARG/autonomy-monorepo PR #283 (issue #278), head 2010831, in review.
-  // Source: docs/02_PROJECTS.md "Survey Executive", from the 2026-12-01 rerun. The first six come from a private
-  // script that reruns the three end-to-end scenarios (figures-output-2026-12-01.txt).
-  // End-to-end tests, tests/integration/test_survey_executive.py on 2010831.
+  // All simulated. Survey executive, UWARG/autonomy-monorepo PR #283 (issue #278), head f2f07fd, in review.
+  // Source: docs/02_PROJECTS.md "Survey Executive", from the 2026-12-27 rerun. The first six come from a private
+  // script that reruns the three end-to-end scenarios (figures-output-2026-12-27.txt).
+  // End-to-end tests, tests/integration/test_survey_executive.py on f2f07fd.
   drones: '3',
   // Nominal e2e run: 48/48 missions, 0 reshoot rounds, 100% covered.
   missions: '48',
@@ -252,14 +252,15 @@ export const survey = {
   reshootMissions: '12',
   // Nominal, drone killed, photos rejected: all end COMPLETE and 100% covered.
   scenarios: '3 of 3',
-  // 291 unit + 13 integration tests for #278 at 2010831.
-  tests: '304',
+  // 314 unit + 13 integration tests for #278 at f2f07fd.
+  tests: '327',
   // A photo pitched 60° at the planned 28.56 m claims 228.7× the ground of a level photo (272,043 m² vs 1,190 m²),
   // far edge 654 m away; the GSD cut keeps 410 m² of it.
   tiltRatio: '228.7×',
   tiltFarEdge: '654 m',
-  // Random-outage test over 20 fixed seeds (4 drones × 8 points): 191 dropouts, every point flown exactly once.
-  dropouts: '191',
+  // Random-outage test over 20 fixed seeds (4 drones × 8 points): 144 dropouts; every point is finished
+  // exactly once or still held by a drone that is down.
+  dropouts: '144',
   // Bugs found by cross-checking two independent code reviews, fixed before merge, each with a test that failed first.
   reviewBugs: '10',
   // Test setup (handoff section 3): field about 81 m by 111 m near Waterloo, 4000x3000 px camera, 70°x55° field of
