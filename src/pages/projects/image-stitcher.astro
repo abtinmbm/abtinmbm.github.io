@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import MatchPair from '../../components/MatchPair.astro';
@@ -48,6 +49,7 @@ const first = 0;
       <p class="pstat">{statusText[p.status]} · October–November 2026 · Waterloo Aerial Robotics Group</p>
         <h1 data-split="chars">Image Stitcher</h1>
         <p class="lead">Combines shuffled photos from several drones into one top-down map, using GPS coordinates to place it on Earth.</p>
+        <HeadResult n={stitcher.missions} label="Simulated missions of 91 photos that each formed one connected map." repo={p.repo} code="Pull request #215" />
     </header>
 
     <section class="told" data-scene="stitcher" data-view="told" aria-label="The project in three steps">
@@ -279,6 +281,7 @@ const first = 0;
   #grow-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--black), 0 0 0 5px var(--white); }
   #grow-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--black), 0 0 0 5px var(--white); }
   /* Each label sits under the thumb position for its step (the thumb is 18px wide). */
+  .grow .grow-ticks, .grow-ticks.small.num { max-width: none !important; }
   .grow-ticks { list-style: none; margin: 0; padding: 0; position: relative; height: 1.8em; }
   .grow-ticks li { position: absolute; left: calc(9px + var(--k) * (100% - 18px) / 4); transform: translateX(-50%); }
   .grow-ticks button { background: none; border: 0; padding: 4px 0; color: var(--dim); font: inherit; cursor: pointer; }

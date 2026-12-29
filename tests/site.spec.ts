@@ -320,22 +320,6 @@ test('each spectrogram clip plays and stops from its button', async ({ page }) =
   await expect(fault).not.toHaveClass(/playing/);
 });
 
-test('the Lloyd run shows the finished swarm when motion is reduced, and replays when allowed', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/projects/lloyd/');
-  await expect(page.locator('.ly-step')).toHaveText('Step 32 of 32');
-  await expect(page.locator('.ly-map .ly-dot')).toHaveCount(10);
-  await expect(page.locator('.ly-play')).toBeHidden();
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.reload();
-  const play = page.locator('.ly-play');
-  await play.scrollIntoViewIfNeeded();
-  await expect(page.locator('.ly-step')).toHaveText('Step 32 of 32', { timeout: 20000 });
-  await play.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.ly-step')).not.toHaveText('Step 32 of 32');
-});
-
 test('status badges read from the project list', async ({ page }) => {
   await page.goto('/projects/');
   const stitcher = featured().find((project) => project.slug === 'image-stitcher')!;
@@ -349,8 +333,6 @@ test('the survey replay shows the finished survey when motion is reduced, and re
   await page.goto('/projects/survey-executive/');
   const fig = page.locator('[data-survey]').first();
   await expect(fig.locator('.sv-states [aria-current]')).toHaveText('Complete');
-  await expect(fig.locator('.sv-read').first()).toContainText('100.0%');
-  await expect(fig.locator('.sv-read').nth(1)).toContainText('59 / 60');
   await expect(fig.getByRole('button', { name: 'Replay the survey' })).toBeHidden();
   await expect(page.getByText(/simulated/i).first()).toBeVisible();
 

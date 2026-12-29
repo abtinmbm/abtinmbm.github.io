@@ -6,6 +6,7 @@ import specFault from '../../assets/andon/spec-fault.webp';
 import rigTop from '../../assets/andon/rig-top.webp';
 import AucChart from '../../components/AucChart.astro';
 import AndonReplay from '../../components/AndonReplay.astro';
+import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
 import AndonPipeline from '../../components/AndonPipeline.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
@@ -30,6 +31,8 @@ const hardwareReplays = [
   { slug: 'sunon', fan: 'Sunon (id_00)', trace: sunonTrace, summary: 'The score spikes and the board issues warnings that clear before the red light and power cut.' },
   { slug: 'anvision', fan: 'ANVISION A (id_01)', trace: anvisionTrace, summary: 'The score rises sharply after the speed switch. The board goes red and cuts power.' },
 ];
+// This one opens the Overview; the rest stay in the hardware demo.
+const firstClip = 'anvision-underspeed';
 const hardwareClips = [
   { slug: 'sunon-underspeed', fan: 'Sunon', id: 'id_00', version: 'sdr', caption: 'The dashboard shows intermittent warnings after the switch to underspeed, followed by a red light and power cut.' },
   { slug: 'anvision-underspeed', fan: 'ANVISION A', id: 'id_01', version: 'sdr', caption: 'The board detects the switch to underspeed, turns red and cuts the fan’s power.' },
@@ -49,6 +52,7 @@ const hardwareClips = [
       <p class="pstat">{statusText[p.status]} · October–December 2026 · solo project</p>
         <h1 data-split="chars">Andon</h1>
         <p class="lead">Andon learns what a healthy machine sounds like. On a Raspberry Pi Pico 2, it listens for fan faults and cuts the fan’s power when the light turns red.</p>
+        <HeadResult n={andon.sunonStopsPerFault} label="Live fan faults caught, and the power cut, with a card over the intake. Then 10 of 10 again with tape on a blade." repo={p.repo} code="Code on GitHub" />
         <p class="phear"><button type="button" class="hear" data-hear aria-pressed="false"><span data-hear-t>Hear it</span><span class="visually-hidden"> (the fan recording)</span></button></p>
     </header>
 
@@ -66,8 +70,8 @@ const hardwareClips = [
     <section class="summary calm" aria-label="Summary">
       <div class="top-in">
         <div class="key-stack">
-          <p class="key"><span class="key-n">{andon.meanAuc}</span><span class="key-l">Mean AUC on held-out DCASE recordings, against <b>{andon.baselineAuc}</b> for the challenge baseline.</span></p>
-          <p class="key key-sm"><span class="key-n">{andon.sunonStopsPerFault}</span><span class="key-l">automatic power cuts per fault in the Sunon’s live intake-obstruction and blade-imbalance trials.</span></p>
+          <p class="key"><span class="key-n">{andon.sunonStopsPerFault}</span><span class="key-l">automatic power cuts per fault in the Sunon’s live intake-obstruction and blade-imbalance trials.</span></p>
+          <p class="key key-sm"><span class="key-n">{andon.meanAuc}</span><span class="key-l">Mean AUC on held-out DCASE recordings, against <b>{andon.baselineAuc}</b> for the challenge baseline.</span></p>
         </div>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug={p.slug} /> October–December 2026.</dd></div>
@@ -92,6 +96,22 @@ const hardwareClips = [
       <div class="in col">
       <h2 id="why-h" class="visually-hidden">Why it exists</h2>
       <p class="intro">Factories use andon lights to flag a problem on the line. But machine faults are rare and expensive to record, so the system has to learn from normal sound alone.</p>
+      <div class="wide fig hardware-clip">
+        {hardwareClips.filter((clip) => clip.slug === firstClip).map((clip) => {
+          const asset = (ext: string) => `/video/andon/${clip.slug}.${ext}${clip.version ? `?v=${clip.version}` : ''}`;
+          return (
+            <figure>
+              <video controls playsinline preload="metadata" width="1280" height="720"
+                poster={asset('jpg')} aria-labelledby={`${clip.slug}-caption`}>
+                <source src={asset('mp4')} type="video/mp4" />
+                <track kind="captions" src={asset('vtt')} srclang="en" label="English" />
+                <a href={asset('mp4')}>Download the video</a>
+              </video>
+              <figcaption id={`${clip.slug}-caption`} class="small"><b>{clip.fan} ({clip.id})</b> · {clip.caption}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
       <p>The project has two stages. Stage 1 builds the detector with a CNN on the DCASE benchmark. Stage 2 runs a different model, a per-fan Gaussian mixture, on a Pico 2 next to three real fans. It models each fan on its own, so it doesn’t need a large group of machines to compare.</p>
       <div class="fig wide">
         <AndonReplay captionId="replay-cap">
@@ -135,7 +155,6 @@ const hardwareClips = [
       <p>AUC is the chance a random faulty clip scores as more abnormal than a random normal one. 50% is guessing. The baseline is the official model released with the challenge, an autoencoder: it learns to rebuild normal sound and flags sound it can’t rebuild well. I re-implemented it and scored it the same way as my model.</p>
       <div class="fig wide"><AucChart /></div>
       <p><b class="num">{andon.meanAucSpread}</b> mean AUC on the held-out evaluation set, against {andon.baselineAucSpread} for the DCASE baseline, scored the same way. The mean is over 3 training runs, each started from a different random seed.</p>
-      <p>On a continuous playback of benchmark test clips, the light caught <b class="num">{andon.faultsCaught}</b> of 30-second faults and raised {andon.falseAlarmsPerHour} false alarms per hour.</p>
       <p>Converting the CNN to 8-bit integers cut it from {andon.floatSize} to <b class="num">{andon.int8Size}</b> while keeping {andon.int8Auc} AUC. I checked the C port’s integer calculations bit for bit against Python on the Pico 2. The first C version took {andon.oldComputeMsPerFrame} of compute per {andon.frameMs} frame, over the {andon.computeBudgetMs} budget. Rewriting the convolution kernel brought it to {andon.computeMsPerFrame}, still bit-exact.</p>
       <p class="aside">The <a href="https://github.com/abtinmbm/andon/releases/tag/checkpoints-v1">trained checkpoints are public</a>, and <a href="https://github.com/abtinmbm/andon#reproduce-the-headline-number">two commands in the README</a> re-check the held-out CNN AUC results from a fresh clone.</p>
       </div>
@@ -191,10 +210,12 @@ const hardwareClips = [
     <section id="live" class="part tile" aria-labelledby="live-h" data-win="Live trials" data-reveal>
       <div class="tb"><span class="t">// 07 · live trials</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Live trials"><i></i></button></div>
       <div class="in col">
-      <h2 id="live-h">Live hardware trials</h2>
-      <p>The Pico 2 calibrated on normal running and scored the microphone input as it came in. When the light turned red, it switched off the fan’s power through a MOSFET and waited for a reset. On the Sunon fan, the Pico 2 cut power in all ten intake-obstruction trials and all ten blade-imbalance trials. Underspeed is the next thing to improve: the board caught it in {andon.formalUnderspeedCaught} formal trials. It made {andon.soakFalseStops} false stops in an hour of normal running. <a href={benchResults}>See the project README</a> for the full bench results.</p>
-      <p><b>Blade imbalance was held out of model selection.</b> I attached tape to one blade after choosing the model and kept it in place across all ten restarts.</p>
+      <h2 id="live-h">10 of 10 on both live faults</h2>
+      <p>On the Sunon fan, the Pico 2 cut power in all ten intake-obstruction trials and all ten blade-imbalance trials. It calibrated on normal running and scored the microphone input as it came in. When the light turned red, it switched off the fan’s power through a MOSFET and waited for a reset.</p>
+      <p>For each obstruction trial I fitted the card with the fan off, then started the fan. <b>Blade imbalance was held out of model selection.</b> I attached tape to one blade after choosing the model and kept it in place across all ten restarts.</p>
       <p>In a later filmed session, the board cut power after all {andon.filmedUnderspeedSwitches} completed Sunon underspeed switches. It also cut power in the separate ANVISION A demonstration. <a href={filmedResults}>See the filmed Sunon results</a>.</p>
+      <h3>What I’d improve next</h3>
+      <p>Underspeed on the Sunon comes first: the board caught it in {andon.formalUnderspeedCaught} formal trials. It also made {andon.soakFalseStops} false stops in an hour of normal running. On a continuous playback of the benchmark’s test clips, the light caught {andon.faultsCaught} of 30-second faults and raised {andon.falseAlarmsPerHour} false alarms per hour. <a href={benchResults}>See the project README</a> for the full bench results.</p>
       </div>
     </section>
 
@@ -218,7 +239,7 @@ const hardwareClips = [
         ))}
       </div>
       <div class="duo wide hardware-clips">
-        {hardwareClips.map((clip) => {
+        {hardwareClips.filter((clip) => clip.slug !== firstClip).map((clip) => {
           const asset = (ext: string) => `/video/andon/${clip.slug}.${ext}${clip.version ? `?v=${clip.version}` : ''}`;
           return (
             <figure>
@@ -276,7 +297,9 @@ const hardwareClips = [
   .hardware-replays { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
   .hardware-replays h3 { margin-bottom: var(--s3); }
   .hardware-clips { row-gap: var(--s5); }
-  .hardware-clips video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--deep); }
+  @media (min-width: 821px) { .hardware-clips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .hardware-clip figure { margin: 0; }
+  .hardware-clip video, .hardware-clips video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--deep); }
   .spec { display: grid; gap: var(--s2); }
   .spec-img { position: relative; }
   .spec-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--white); opacity: 0; pointer-events: none; }

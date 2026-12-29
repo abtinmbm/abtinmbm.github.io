@@ -61,10 +61,6 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
         <ol class="sv-states" aria-label="Survey state">
           {states.map((s) => <li data-s={s} aria-current={s === 'COMPLETE' ? 'step' : undefined}>{label(s)}</li>)}
         </ol>
-        <div class="sv-reads">
-          <p class="sv-read"><b class="sv-pct num">{fmtPct(last.covered)}</b><span>covered</span></p>
-          <p class="sv-read"><b class="num"><span class="sv-done">{last.done}</span> / <span class="sv-total">{last.total}</span></b><span>missions done</span></p>
-        </div>
         <svg class="sv-chart" viewBox={`-2 -4 ${W + 4} ${H + 8}`} aria-hidden="true">
           <line class="sv-axis" x1="0" x2={W} y1={H} y2={H} />
           <path class="sv-cline" d={cover.d} />
@@ -168,10 +164,6 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
   .sv-states { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .sv-states li { font: 400 13px/1 var(--mono); padding: 7px 9px; color: var(--mute); box-shadow: inset 0 0 0 1px var(--rule); }
   .sv-states li[aria-current] { background: var(--fg); color: var(--panel); box-shadow: none; }
-  .sv-reads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sv-read { display: grid; gap: 4px; padding: 12px 14px; background: var(--well); box-shadow: var(--bevel-in); margin: 0; }
-  .sv-read b { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--mono); color: var(--accent); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .sv-read > span { color: var(--mute); font-size: 14px; }
   .sv-chart { width: 100%; height: auto; overflow: visible; }
   .sv-axis { stroke: var(--rule); }
   .sv-cline { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-linejoin: round; }
@@ -262,7 +254,6 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
       const q = <T extends Element>(s: string) => [...fig.querySelectorAll<T>(s)];
       const states = q<HTMLElement>('.sv-states li');
       const pct = q<HTMLElement>('.sv-pct');
-      const done = fig.querySelector('.sv-done'), total = fig.querySelector('.sv-total');
       const acts = q<HTMLElement>('.sv-act');
       const logs = q<HTMLElement>('.sv-log li');
       const dot = fig.querySelector('.sv-cdot');
@@ -283,8 +274,6 @@ const aria = 'A top-down map of the simulated field. Three drones split it into 
         const s = stateAt(r, t);
         for (const li of states) li.toggleAttribute('aria-current', li.dataset.s === s);
         for (const p of pct) p.textContent = `${f.covered.toFixed(1)}%`;
-        if (done) done.textContent = String(f.done);
-        if (total) total.textContent = String(f.total);
         for (const a of acts) a.textContent = word[f.drones[a.dataset.d!].activity];
         for (const li of logs) li.classList.toggle('on', Number(li.dataset.t) <= t);
         if (dot) { const [x, y] = at(f.t, f.covered); dot.setAttribute('cx', String(x)); dot.setAttribute('cy', String(y)); }

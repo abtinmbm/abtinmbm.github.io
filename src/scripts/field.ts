@@ -109,9 +109,12 @@ async function start() {
     lloyd: { chapter: { yaw: 0.28, pitch: 1.05, cx: 0.665, cy: 0.5, zoom: 0.58, dist: 4.6 } },
     dose: { chapter: { yaw: -0.42, pitch: 0.28, cx: 0.665, cy: 0.5, zoom: 0.62, dist: 4.6 } },
   };
+  // On a project page the wide clouds move right and shrink, so they stay clear of the text: [centre x, zoom].
+  const HEAD: Partial<Record<Key, [number, number]>> = { andon: [0.62, 0.84], stitcher: [0.63, 0.86], survey: [0.66, 0.62], lloyd: [0.64, 0.72] };
+  const TOLD: Partial<Record<Key, number>> = { andon: 0.92, stitcher: 0.92, survey: 0.68, lloyd: 0.78 };
   const cam = (key: Key, view: View): P.Cam => {
     const c = CAM[key][view] ?? CAM[key].chapter!;
-    if (view === 'head' || view === 'told') return { ...c, cx: key === 'andon' && view === 'told' ? 0.56 : 0.5, cy: view === 'head' ? 0.3 : key === 'andon' ? 0.33 : 0.36, zoom: c.zoom * (view === 'head' ? (key === 'andon' ? 0.98 : 1.0) : (key === 'andon' ? 0.98 : 1.15)) };
+    if (view === 'head' || view === 'told') return { ...c, cx: view === 'head' ? HEAD[key]?.[0] ?? 0.5 : key === 'andon' ? 0.56 : 0.5, cy: view === 'head' ? 0.3 : key === 'andon' ? 0.33 : 0.36, zoom: c.zoom * (view === 'head' ? HEAD[key]?.[1] ?? 1 : TOLD[key] ?? 1.15) };
     return c;
   };
   const setCam = (to: P.Cam, a: P.Cam, b: P.Cam = a, m = 0) => { for (const k in a) (to as any)[k] = (a as any)[k] + ((b as any)[k] - (a as any)[k]) * m; };
@@ -194,6 +197,8 @@ async function start() {
     cl.labelAlpha = nxt && u > hold ? Math.abs(1 - cl.m * 2) : 1;
     cl.draw();
     const out = live(sec); if (out && txt) { out.textContent = txt; out.classList.toggle('hot', txt.includes('card')); }
+    // A chapter's readout leaves with its own cloud, so it never captions the next project's.
+    for (const s of sections) if (s.dataset.view === 'chapter') { const l = live(s); if (l) l.style.opacity = s === sec ? String(Math.max(0, 1 - cl.m * 3)) : '0'; }
     for (const s of sections) if (s.dataset.view === 'told') says(s).forEach((el, k) => el.classList.toggle('on', s === sec && k === sayK));
     cv.style.opacity = calm && calm.getBoundingClientRect().top < innerHeight * 0.75 ? '0' : '1';
   });

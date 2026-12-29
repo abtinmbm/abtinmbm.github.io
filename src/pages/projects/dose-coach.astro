@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import DoseCurls from '../../components/DoseCurls.astro';
@@ -25,6 +26,7 @@ const p = projects.find((x) => x.slug === 'dose-coach')!;
       <p class="pstat">{statusText[p.status]} · November 2026 · ECE 198, team of four</p>
         <h1 data-split="chars">Dose Coach</h1>
         <p class="lead">A handheld coach for a supervised exercise class. It walks each person through their plan, judges every bicep curl from a sensor on the wrist, and logs each set.</p>
+        <HeadResult n={dose.repsSorted} label="Test curls judged correctly from the wrist sensor." repo={p.repo} code="Code on GitHub" />
     </header>
 
     <section class="told" data-scene="dose" data-view="told" aria-label="The project in three steps">

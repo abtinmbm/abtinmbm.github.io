@@ -188,10 +188,10 @@ export const stitcher = {
   // 5 sharp (clean, JPEG 75, noise σ2 and σ4, dim) and 4 blurred (Gaussian 0.7 px, 5 px motion at 0/45/90°).
   rejectedGood: '0 of 910',
   blurWrong: '0 of 2,730 photos under 9 conditions (5 sharp, 4 slightly blurred; none combine noise and blur)',
-  // Per photo on a laptop CPU, simulated. Now: the round 4 evaluate run on 1c76f7d (0.133–0.186 s over the 10 missions).
+  // Per photo on a laptop CPU, simulated. Now: the merged README, "0.12 to 0.19 s per photo on a laptop CPU across runs".
   // Before: the PR README before yaw.
-  speed: '0.13–0.19 s',
-  speedFrom: 0.13,
+  speed: '0.12–0.19 s',
+  speedFrom: 0.12,
   speedTo: 0.19,
   speedBefore: '0.42–0.75 s',
   // Stitcher tests at 1c76f7d: 130 collected in tests/unit/test_stitcher_*.py and tests/integration/test_image_stitcher.py
@@ -261,8 +261,6 @@ export const survey = {
   // Random-outage test over 20 fixed seeds (4 drones × 8 points): 144 dropouts; every point is finished
   // exactly once or still held by a drone that is down.
   dropouts: '144',
-  // Bugs found by cross-checking two independent code reviews, fixed before merge, each with a test that failed first.
-  reviewBugs: '10',
   // Test setup (handoff section 3): field about 81 m by 111 m near Waterloo, 4000x3000 px camera, 70°x55° field of
   // view, 1 cm per pixel target. The GSD limit is 1.5× the target. Planned altitude 28.56 m. Simulated drones fly
   // at 100 m/s in the recorded run.
@@ -332,10 +330,10 @@ export const dose = {
 };
 
 export const daruma = {
-  // github.com/abtinmbm/daruma README and results/results.csv, read 2026-12-28 at bbea38f. In progress: every
+  // github.com/abtinmbm/daruma README and results/results.csv, read 2026-12-28 at 8983234. In progress: every
   // balancing number is SIMULATED (December model, rows of 2026-12-26). Nothing has balanced on the real robot.
   // sim.pid.scenarios_fallen: 0 of 25, the same cases the gains were tuned on. 22 of the 25 change a value.
-  falls: '0 / 25',
+  stayedUp: '25 / 25',
   cases: '25',
   // sim.pid.settling_10deg_s, and _worst_inertia_s
   settle10: '0.30 s',
@@ -365,7 +363,7 @@ export const daruma = {
   motorCountsRight: '668',
   // hw.mass.robot_g
   robotMass: '867.5 g',
-  // params.py loop_hz; CI run of bbea38f: 581 passed
+  // params.py loop_hz; CI run of 8983234: 581 passed
   loopHz: '416',
   tests: '581',
   // chassis.py
