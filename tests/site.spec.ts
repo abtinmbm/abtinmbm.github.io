@@ -400,3 +400,61 @@ test('a home chapter keeps its readout on screen from start to end', async ({ pa
     expect(box.bottom).toBeLessThanOrEqual(900);
   }
 });
+
+test('a clicked Work cloud grows into its project page, and a modified click is left alone', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/');
+  const row = page.locator('#daruma a');
+  await expect(row.locator('canvas')).toHaveAttribute('data-ready', '');
+  const [tab] = await Promise.all([context.waitForEvent('page'), row.click({ modifiers: ['ControlOrMeta'] })]);
+  await expect(page.locator('canvas.cloud-grow')).toHaveCount(0);
+  await tab.close();
+  await row.click();
+  await expect(page.locator('canvas.cloud-grow')).toHaveCount(1);
+  await expect(page).toHaveURL(/\/projects\/daruma\/$/);
+  await expect(page.locator('#field')).toBeVisible();
+  // the frame handed over is used once, then this page draws its own
+  await expect.poll(() => page.locator('#field').evaluate((c) => (c as HTMLElement).style.backgroundImage)).toBe('');
+  expect(await page.evaluate(() => sessionStorage.getItem('cloud-frame'))).toBeNull();
+});
+
+test('every project page ends with the next project’s cloud', async ({ page }) => {
+  for (const p of featured()) {
+    await page.goto(p.href!);
+    const next = page.locator('.onward a.next');
+    await next.scrollIntoViewIfNeeded();
+    await expect(next.locator('canvas')).toHaveAttribute('data-ready', '');
+    expect(await next.getAttribute('href')).not.toBe(p.href);
+  }
+});
+
+test('Push it replays the simulated push, and is hidden when motion is reduced', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/daruma/');
+  await expect(page.locator('#boot')).toBeHidden();
+  const red = () => page.locator('#field').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] > 150 && d[i + 1] < 90) n++;
+    return n;
+  });
+  await page.waitForTimeout(3500);
+  expect(await red()).toBe(0);
+  await page.getByRole('button', { name: 'Push it' }).click();
+  await expect.poll(red, { intervals: [100] }).toBeGreaterThan(50);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('[data-push]')).toBeHidden();
+});
+
+test('the Andon light runs only while the recording plays', async ({ page }) => {
+  await page.goto('/projects/andon/');
+  const lamps = page.locator('.phead .lamps');
+  await expect(lamps).toBeHidden();
+  const hear = page.locator('.phead [data-hear]');
+  await hear.click();
+  await expect(lamps).toBeVisible();
+  await expect(lamps).toHaveAttribute('data-light', 'green');
+  await expect(lamps).toHaveAttribute('data-light', 'red', { timeout: 20_000 });
+  await hear.click();
+  await expect(lamps).toBeHidden();
+});

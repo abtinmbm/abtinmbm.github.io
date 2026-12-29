@@ -3,11 +3,9 @@
 // Phones, touch and reduced motion ("stacked"): each section draws its own small cloud, no pinning.
 import { gsap } from 'gsap';
 import * as P from '../lib/cloud';
+import { CAM, FILES, cam, type Key, type View } from '../lib/cams';
 import { stacked, reduce, boot } from './shell';
 
-type Key = 'commits' | 'andon' | 'daruma' | 'survey' | 'stitcher' | 'lloyd' | 'dose';
-type View = 'hero' | 'chapter' | 'head' | 'told';
-const FILES: Record<Key, string> = { commits: 'commits', andon: 'andon-spec', daruma: 'daruma-push', survey: 'survey-run', stitcher: 'stitch-stages', lloyd: 'lloyd-run', dose: 'dose-curls' };
 
 const sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
 if (sections.length) start();
@@ -24,7 +22,21 @@ async function start() {
   let audio: { ctx: AudioContext; t0: number } | null = null;
   const kicks: (() => void)[] = [];
   const hears = [...document.querySelectorAll<HTMLButtonElement>('[data-hear]')];
-  const setHear = (on: boolean) => hears.forEach((b) => { b.setAttribute('aria-pressed', String(on)); b.querySelector('[data-hear-t]')!.textContent = on ? 'Stop' : 'Hear it'; });
+  /* The light beside the button: my detector's own output for these two recordings (the final per-fan mixture, limits
+     from the same session's first 10 minutes). Two windows over the warning limit end at 12.29 s; the third over the
+     control limit ends at 13.31 s. */
+  const lamps = hears.map((b) => {
+    const el = document.createElement('span');
+    el.className = 'lamps'; el.hidden = true; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i></i><i></i><i></i><span></span>';
+    b.after(el); return el;
+  });
+  const lampTick = () => {
+    if (!audio) return;
+    const s = Math.max(0, audio.ctx.currentTime - audio.t0) % 20, st = s < 12.29 ? 'green' : s < 13.31 ? 'yellow' : 'red';
+    for (const l of lamps) if (l.dataset.light !== st) { l.dataset.light = st; l.lastElementChild!.textContent = { green: 'Green · normal', yellow: 'Yellow · warning', red: 'Red · fault' }[st]; }
+    requestAnimationFrame(lampTick);
+  };
+  const setHear = (on: boolean) => hears.forEach((b, i) => { lamps[i].hidden = !on || !audio; b.setAttribute('aria-pressed', String(on)); b.querySelector('[data-hear-t]')!.textContent = on ? 'Stop' : 'Hear it'; });
   hears.forEach((b) => b.addEventListener('click', async () => {
     if (audio) { audio.ctx.close(); audio = null; setHear(false); return; }
     setHear(true);
@@ -33,7 +45,7 @@ async function start() {
     if (b.getAttribute('aria-pressed') !== 'true') { ctx.close(); return; }
     const t0 = ctx.currentTime + 0.05;
     for (let k = 0; k < 30; k++) bufs.forEach((x, j) => { const s = ctx.createBufferSource(); s.buffer = x; const g = ctx.createGain(); g.gain.value = 0.6; s.connect(g).connect(ctx.destination); s.start(t0 + k * 20 + j * 10); });
-    audio = { ctx, t0 };
+    audio = { ctx, t0 }; setHear(true); lampTick();
     kicks.forEach((k) => k());
   }));
   let band = 0;
@@ -78,6 +90,9 @@ async function start() {
     return { yaw: 0, pitch: 0, dist: 20, zoom, cx: (innerWidth / 2 - r.left) / r.width, cy: cyPx / r.height };
   };
   const born = performance.now() / 1000;
+  /* Push it: the simulated push plays once when the page opens, then again on each press. */
+  let pushed = born;
+  if (!reduce()) document.querySelectorAll<HTMLButtonElement>('[data-push]').forEach((b) => { b.hidden = false; b.addEventListener('click', () => { pushed = performance.now() / 1000; }); });
   const loopHead = (t: number) => audio ? ((((audio.ctx.currentTime - audio.t0) * 9) % 180) + 180) % 180 : (t * 9) % 180;
   const secs = (h: number) => `${(h / 9).toFixed(1).padStart(4, '0')} s · ${h < 90 ? 'normal running' : 'card over the intake'}`;
 
@@ -90,8 +105,8 @@ async function start() {
         P.ridge(o, data.andon, h, view === 'told' ? band : 0);
         return view === 'hero' ? '' : secs(h);
       }
-      case 'daruma': { // on the page's head the run repeats in real time; elsewhere it follows the scroll
-        const r = P.daruma(o, data.daruma, view === 'head' && !reduce() ? ((t % 5) + 0.3) / P.DARUMA.end : p);
+      case 'daruma': { // on the page's head the run plays in real time after each push; elsewhere it follows the scroll
+        const r = P.daruma(o, data.daruma, view === 'head' && !reduce() ? Math.min(1, (performance.now() / 1000 - pushed + 0.3) / P.DARUMA.end) : p);
         return `${r.t.toFixed(1)} s · tilt ${r.tilt.toFixed(1).replace('-', '−')}° · rolled ${r.cm.toFixed(0).replace('-', '−')} cm · simulated`;
       }
       case 'stitcher': return `${P.stitch(o, data.stitcher, p)} photos placed · simulated mission, 3 drones`;
@@ -99,23 +114,6 @@ async function start() {
       case 'survey': { const r = P.survey(o, data.survey, p); return `${r.covered.toFixed(0)}% covered · ${r.done}/${r.total} missions · simulated`; }
       case 'dose': { const r = P.curls(o, data.dose, p); return `${r.t.toFixed(1).padStart(4, '0')} s · ${r.angle}° · reps counted ${r.reps} of ${r.total}`; }
     }
-  };
-  const CAM: Record<Key, Partial<Record<View, P.Cam>>> = {
-    commits: { hero: { yaw: 0, pitch: 0, cx: 0.5, cy: 0.4, zoom: 1, dist: 20 }, chapter: { yaw: -0.5, pitch: 0.5, cx: 0.665, cy: 0.5, zoom: 0.8, dist: 4.6 } },
-    andon: { hero: { yaw: -0.3, pitch: 0.5, cx: 0.5, cy: 0.36, zoom: 1.05, dist: 4.6 }, chapter: { yaw: -0.55, pitch: 0.55, cx: 0.665, cy: 0.5, zoom: 0.78, dist: 4.6 } },
-    daruma: { chapter: { yaw: 0.62, pitch: 0.24, cx: 0.64, cy: 0.5, zoom: 0.55, dist: 5.2 } },
-    survey: { chapter: { yaw: -0.1, pitch: 1.0, cx: 0.665, cy: 0.5, zoom: 0.5, dist: 4.6 } },
-    stitcher: { chapter: { yaw: -0.12, pitch: 0.98, cx: 0.665, cy: 0.5, zoom: 0.6, dist: 4.6 } },
-    lloyd: { chapter: { yaw: 0.28, pitch: 1.05, cx: 0.665, cy: 0.5, zoom: 0.58, dist: 4.6 } },
-    dose: { chapter: { yaw: -0.42, pitch: 0.28, cx: 0.665, cy: 0.5, zoom: 0.62, dist: 4.6 } },
-  };
-  // On a project page the wide clouds move right and shrink, so they stay clear of the text: [centre x, zoom].
-  const HEAD: Partial<Record<Key, [number, number]>> = { andon: [0.62, 0.84], stitcher: [0.63, 0.86], survey: [0.66, 0.62], lloyd: [0.64, 0.72] };
-  const TOLD: Partial<Record<Key, number>> = { andon: 0.92, stitcher: 0.92, survey: 0.68, lloyd: 0.78 };
-  const cam = (key: Key, view: View): P.Cam => {
-    const c = CAM[key][view] ?? CAM[key].chapter!;
-    if (view === 'head' || view === 'told') return { ...c, cx: view === 'head' ? HEAD[key]?.[0] ?? 0.5 : key === 'andon' ? 0.56 : 0.5, cy: view === 'head' ? 0.3 : key === 'andon' ? 0.33 : 0.36, zoom: c.zoom * (view === 'head' ? HEAD[key]?.[1] ?? 1 : TOLD[key] ?? 1.15) };
-    return c;
   };
   const setCam = (to: P.Cam, a: P.Cam, b: P.Cam = a, m = 0) => { for (const k in a) (to as any)[k] = (a as any)[k] + ((b as any)[k] - (a as any)[k]) * m; };
   const live = (sec: HTMLElement) => sec.querySelector<HTMLElement>('[data-live]');
@@ -196,6 +194,7 @@ async function start() {
     cl.labels = labelsFor(lead.key, lead.view);
     cl.labelAlpha = nxt && u > hold ? Math.abs(1 - cl.m * 2) : 1;
     cl.draw();
+    if (cv.style.backgroundImage) cv.style.backgroundImage = ''; // the frame the last page handed over
     const out = live(sec); if (out && txt) { out.textContent = txt; out.classList.toggle('hot', txt.includes('card')); }
     // A chapter's readout leaves with its own cloud, so it never captions the next project's.
     for (const s of sections) if (s.dataset.view === 'chapter') { const l = live(s); if (l) l.style.opacity = s === sec ? String(Math.max(0, 1 - cl.m * 3)) : '0'; }

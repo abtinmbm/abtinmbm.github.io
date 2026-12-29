@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import DarumaLoop from '../../components/DarumaLoop.astro';
 import DarumaPush from '../../components/DarumaPush.astro';
@@ -33,6 +34,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
         <h1 data-split="chars">Daruma</h1>
         <p class="lead">A two-wheeled robot being built to balance itself and recover from a push. In simulation it balances and recovers from pushes. The real one is assembled, with its sensors and both motors running, and its first balance is next.</p>
         <HeadResult n={daruma.stayedUp} label="Simulated test cases where it stayed upright, most with a wrong mass, motor, battery or sensor angle." repo={p.repo} code="Code on GitHub" />
+        <p class="phear"><button type="button" class="hear" data-push hidden>Push it</button></p>
     </header>
 
     <section class="told" data-scene="daruma" data-view="told" aria-label="The project in three steps">
@@ -213,7 +215,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
       <div class="in">
       <p class="built">Being built with C, ESP-IDF and FreeRTOS on an ESP32-S3, and Python for the simulation and the chassis.</p>
       <a href={p.repo}><Icon name="github" /> Daruma’s code on GitHub</a>
-      <a href="/projects/survey-executive/">Next project: Survey Executive</a>
+      <NextProject slug="survey-executive" />
       </div>
     </nav>
   </article>

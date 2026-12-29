@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import DoseCurls from '../../components/DoseCurls.astro';
 import DoseWiring from '../../components/DoseWiring.astro';
@@ -178,7 +179,7 @@ const p = projects.find((x) => x.slug === 'dose-coach')!;
       <div class="in">
       <p class="built">Built with C++ on Arduino.</p>
       <a href={p.repo}><Icon name="github" /> Dose Coach’s code on GitHub</a>
-      <a href="/projects/andon/">Next project: Andon</a>
+      <NextProject slug="andon" />
       </div>
     </nav>
   </article>

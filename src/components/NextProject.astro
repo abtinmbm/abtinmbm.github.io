@@ -1,0 +1,12 @@
+---
+// The next project's cloud. It plays on hover and grows into that page when clicked (scripts/thumbs.ts).
+import { projects, sceneOf } from '../data/projects';
+const { slug } = Astro.props as { slug: string };
+const p = projects.find((x) => x.slug === slug)!;
+---
+<a class="next" href={p.href}><canvas data-thumb={sceneOf[slug]} aria-hidden="true"></canvas>Next project: {p.name}</a>
+<script>import '../scripts/thumbs';</script>
+<style>
+  .next canvas { display: block; width: min(420px, 80vw); aspect-ratio: 3 / 2; margin: 0 auto 18px; }
+  :global(html:not(.js)) .next canvas { display: none; }
+</style>

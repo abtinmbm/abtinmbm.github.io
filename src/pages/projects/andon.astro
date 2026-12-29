@@ -8,6 +8,7 @@ import AucChart from '../../components/AucChart.astro';
 import AndonReplay from '../../components/AndonReplay.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import AndonPipeline from '../../components/AndonPipeline.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import sunonTrace from '../../data/andon-replay-sunon.json';
@@ -62,7 +63,7 @@ const hardwareClips = [
         <p class="say">This is a small fan running normally, recorded for Andon. Each row of points is one band of its sound, low notes at the front; height is loudness.</p>
         <p class="say">Ten seconds in, the recording switches to the same fan with a card strip over a third of its intake. It gets louder, most of all between 250 and 1,000&nbsp;Hz.</p>
         <p class="say">A model that only ever heard normal running notices the change. In ten trials out of ten, the Pico&nbsp;2 cut the fan’s power by itself.</p>
-        <p class="src">Sunon 40&nbsp;mm fan, held-out session d3: two real 10&nbsp;s recordings placed end to end. Time runs left to right, taller is louder, and the card’s 10&nbsp;s are in red. Drag to turn it. <button type="button" class="hear" data-hear aria-pressed="false"><span data-hear-t>Hear it</span><span class="visually-hidden"> (the fan recording)</span></button></p>
+        <p class="src">Sunon 40&nbsp;mm fan, held-out session d3: two real 10&nbsp;s recordings placed end to end. Time runs left to right and taller is louder. The colours are the light my detector gives this recording: green, yellow at 12.3&nbsp;s, red at 13.3&nbsp;s. Drag to turn it. <button type="button" class="hear" data-hear aria-pressed="false"><span data-hear-t>Hear it</span><span class="visually-hidden"> (the fan recording)</span></button></p>
         <p class="live" aria-hidden="true" data-live></p>
       </div>
     </section>
@@ -262,7 +263,7 @@ const hardwareClips = [
       <div class="in">
       <p class="built">Built with {stack}</p>
       <a href={p.repo}><Icon name="github" /> Andon’s code on GitHub</a>
-      <a href="/projects/daruma/">Next project: Daruma</a>
+      <NextProject slug="daruma" />
       </div>
     </nav>
   </article>

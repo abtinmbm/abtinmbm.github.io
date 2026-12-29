@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { featured, archive, statusText, type Project } from '../../data/projects';
+import { featured, archive, statusText, sceneOf, type Project } from '../../data/projects';
 
 const work = featured();
-const scene: Record<string, string> = { andon: 'andon', daruma: 'daruma', 'survey-executive': 'survey', 'image-stitcher': 'stitcher', lloyd: 'lloyd', 'dose-coach': 'dose' };
 const old = archive();
 const months = (p: Project) => {
   const f = (iso: string) => new Date(iso).toLocaleString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -27,7 +26,7 @@ const who = (p: Project) => (p.team === 'warg' ? 'Waterloo Aerial Robotics Group
         <li id={x.slug}>
           <a href={x.href}>
             <span class="n">{String(i + 1).padStart(2, '0')}</span>
-            <canvas class="im" data-thumb={scene[x.slug]} aria-hidden="true"></canvas>
+            <canvas class="im" data-thumb={sceneOf[x.slug]} aria-hidden="true"></canvas>
             <span class="nm">{x.name}</span>
             <span class="ln">{x.line}</span>
             <span class="meta"><span>{statusText[x.status]}</span><span>{months(x)}</span><span>{who(x)}</span></span>

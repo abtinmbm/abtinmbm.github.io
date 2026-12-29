@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { lloyd } from '../../data/metrics';
 import { projects, statusText } from '../../data/projects';
@@ -128,7 +129,7 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
       <div class="in">
       <p class="built">Built with Python, shapely (GEOS) for Voronoi diagrams, and pytest.</p>
       <a href={p.repo}><Icon name="github" /> The module’s code on GitHub (pull request #247)</a>
-      <a href="/projects/dose-coach/">Next project: Dose Coach</a>
+      <NextProject slug="dose-coach" />
       </div>
     </nav>
   </article>
