@@ -119,7 +119,7 @@ export const projects: Project[] = [
   {
     slug: 'daruma',
     name: 'Daruma',
-    line: 'A two-wheeled robot being built to balance itself. The controller balances it in simulation; the hardware is being assembled.',
+    line: 'A two-wheeled robot being built to balance itself. The controller balances it in simulation; the real robot is assembled and its motors run.',
     status: 'in progress',
     // github.com/abtinmbm/daruma: first commit a96eb3c.
     start: '2026-11-18T06:48:44Z',

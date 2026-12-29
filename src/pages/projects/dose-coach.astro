@@ -46,7 +46,7 @@ const p = projects.find((x) => x.slug === 'dose-coach')!;
           <div><dt>Role</dt><dd>On a team of 4. I wrote all the firmware, built and wired the board, and ran every test.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Dose Coach on GitHub</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#hardware">Hardware</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#hardware">Hardware</a><a href="#limits">Scope</a></nav>
       </div>
     </section>
 
@@ -163,11 +163,11 @@ const p = projects.find((x) => x.slug === 'dose-coach')!;
       </div>
     </section>
 
-    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
-      <div class="tb"><span class="t">// 07 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Scope" data-reveal>
+      <div class="tb"><span class="t">// 07 · scope</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Scope"><i></i></button></div>
       <div class="in col">
-      <h2 id="short-h">Where it still falls short</h2>
-      <p>Only bicep curls are judged; other exercises are counted by taps. The sensor sees forearm tilt only, so swinging the body or turning the arm goes unnoticed, and fast reps read low. The angle reads {dose.angleLow} low, which a calibration factor would mostly fix. A cable ties the wrist to the device, and the log needs a laptop. It was tested on {dose.testers} people, never in a real class.</p>
+      <h2 id="short-h">What it covers</h2>
+      <p>It was a course project, tested on 2 people and not in a real class. It judges bicep curls, and other exercises are counted by taps.</p>
       </div>
     </section>
 

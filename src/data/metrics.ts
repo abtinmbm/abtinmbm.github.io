@@ -332,7 +332,7 @@ export const dose = {
 };
 
 export const daruma = {
-  // github.com/abtinmbm/daruma README and results/results.csv, read 2026-12-26 at 2902847. In progress: every
+  // github.com/abtinmbm/daruma README and results/results.csv, read 2026-12-28 at bbea38f. In progress: every
   // balancing number is SIMULATED (December model, rows of 2026-12-26). Nothing has balanced on the real robot.
   // sim.pid.scenarios_fallen: 0 of 25, the same cases the gains were tuned on. 22 of the 25 change a value.
   falls: '0 / 25',
@@ -360,9 +360,14 @@ export const daruma = {
   countsRight: '13,226',
   countsExpected: '13,200',
   imuRate: '429',
-  // params.py loop_hz; CI run of 97cb08c: 562 passed
+  // Real robot, wheels off the ground: hw.motor.left_3v_0p5s_counts, hw.motor.right_3v_0p5s_counts
+  motorCountsLeft: '734',
+  motorCountsRight: '668',
+  // hw.mass.robot_g
+  robotMass: '867.5 g',
+  // params.py loop_hz; CI run of bbea38f: 581 passed
   loopHz: '416',
-  tests: '562',
+  tests: '581',
   // chassis.py
   plate: '124 × 70 mm',
 };

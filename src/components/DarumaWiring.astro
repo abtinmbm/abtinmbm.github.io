@@ -1,6 +1,5 @@
 ---
-// Daruma's circuit, drawn from docs/wiring.md in github.com/abtinmbm/daruma (read 2026-12-26 at 2902847).
-// The 5 V converter isn't fitted yet, so it's dashed. Change this if the wiring changes.
+// Daruma's circuit, drawn from docs/wiring.md in github.com/abtinmbm/daruma (read 2026-12-28 at bbea38f).
 const imu = [[232, '12', 'SCK'], [256, '11', 'MOSI'], [280, '13', 'MISO'], [304, '10', 'CS'], [328, '9', 'INT1']] as const;
 const sides = [
   { y: 372, name: 'Left motor', drv: ['15', '16'], enc: ['4', '5'] },
@@ -9,7 +8,7 @@ const sides = [
 const RAIL = 428;
 ---
 <svg class="dw" viewBox="0 0 440 768" role="img"
-  aria-label="Circuit diagram. Eight AA cells feed a 5 amp fuse, then a switch, then a battery rail at 9.6 volts. The rail powers two DRV8871 motor drivers and a 5 volt converter, not fitted yet, which powers the ESP32-S3. The ESP32-S3 reads the LSM6DSOX IMU over SPI on GPIO 9 to 13. GPIO 15 and 16 drive the left motor's driver and 17 and 8 the right one. GPIO 4 and 5 read the left encoder and 6 and 7 the right one. GPIO 1 reads the battery voltage through a divider, and GPIO 14 reads the arm button.">
+  aria-label="Circuit diagram. Eight AA cells feed a 5 amp fuse, then a switch, then a battery rail at 9.6 volts. The rail powers two DRV8871 motor drivers and a 5 volt converter, which powers the ESP32-S3. The ESP32-S3 reads the LSM6DSOX IMU over SPI on GPIO 9 to 13. GPIO 15 and 16 drive the left motor's driver and 17 and 8 the right one. GPIO 4 and 5 read the left encoder and 6 and 7 the right one. GPIO 1 reads the battery voltage through a divider, and GPIO 14 reads the arm button.">
   <path class="w" d={`M118 38H146M206 38H234M294 38H${RAIL}V608`} />
   <rect class="block" x="0.5" y="14" width="118" height="48" />
   <text class="pin" x="59" y="34" text-anchor="middle">8 × AA NiMH</text><text class="val" x="59" y="52" text-anchor="middle">9.6 V</text>
@@ -20,8 +19,8 @@ const RAIL = 428;
   <path class="w" d={`M${RAIL} 112H340M230 112H48V175`} />
   <circle class="dot" cx={RAIL} cy="112" r="2.8" />
   <path class="fill" d="M48 176l-4.5 -9h9z" />
-  <rect class="block soon" x="230" y="90" width="110" height="44" />
-  <text class="pin" x="285" y="109" text-anchor="middle">5 V converter</text><text class="val" x="285" y="126" text-anchor="middle">not fitted yet</text>
+  <rect class="block" x="230" y="90" width="110" height="44" />
+  <text class="pin" x="285" y="117" text-anchor="middle">5 V converter</text>
   <text class="val" x="139" y="104" text-anchor="middle">5 V</text>
 
   <rect class="block" x="0.5" y="176" width="96" height="584" />
@@ -62,7 +61,6 @@ const RAIL = 428;
   .w { fill: none; stroke: var(--white); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
   .w.bg { fill: var(--black); }
   .block { fill: #101010; stroke: var(--white); stroke-width: 1.25; }
-  .block.soon { fill: var(--black); stroke-dasharray: 4 4; }
   .fill, .dot { fill: var(--white); }
   .dw .name { font-size: 18px; font-weight: 500; }
   .dw .group { font-size: 15px; font-weight: 500; }
