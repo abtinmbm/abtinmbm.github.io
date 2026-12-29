@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import DarumaLoop from '../../components/DarumaLoop.astro';
@@ -31,6 +32,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
       <p class="pstat">{statusText[p.status]} · Since November 2026 · Solo</p>
         <h1 data-split="chars">Daruma</h1>
         <p class="lead">A two-wheeled robot being built to balance itself and recover from a push. In simulation it balances and recovers from pushes. The real one is assembled, with its sensors and both motors running, and its first balance is next.</p>
+        <HeadResult n={daruma.stayedUp} label="Simulated test cases where it stayed upright, most with a wrong mass, motor, battery or sensor angle." repo={p.repo} code="Code on GitHub" />
     </header>
 
     <section class="told" data-scene="daruma" data-view="told" aria-label="The project in three steps">
@@ -46,7 +48,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
 
     <section class="summary calm" aria-label="Summary">
       <div class="top-in">
-        <p class="key"><span class="key-n">{daruma.falls}</span><span class="key-l">simulated test cases ended in a fall, most of them with a wrong mass, motor, battery or sensor angle on purpose. <b>The real robot hasn’t balanced yet.</b></span></p>
+        <p class="key"><span class="key-n">{daruma.stayedUp}</span><span class="key-l">simulated test cases where it stayed upright, most of them with a wrong mass, motor, battery or sensor angle on purpose. <b>The real robot hasn’t balanced yet.</b></span></p>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug="daruma" /> Assembled and powered up. Both motors have run in short tests.</dd></div>
           <div><dt>Role</dt><dd>Solo. I’m doing all of it: the simulation, the firmware, the chassis and the wiring.</dd></div>
@@ -107,7 +109,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
       <h2 id="data-h">The data and the method</h2>
       <dl class="defs">
         <div><dt>Where the data came from</dt><dd>There’s no recorded balancing yet, so the balancing data comes from a physics simulation I wrote in Python. The wheel size, the wheel mass and most part masses are measured on the real parts. The motor strength, the inertias and the sensor noise are still estimates. The simulated IMU has noise and a constant error added, as a real one would.</dd></div>
-        <div><dt>What was tuned and what was scored</dt><dd>The controller’s gains, the numbers that set how strongly it reacts, came from an automatic search over {daruma.cases} simulated cases. The {daruma.falls} falls are on those same cases, so nothing was held back. The real test is the robot itself.</dd></div>
+        <div><dt>What was tuned and what was scored</dt><dd>The controller’s gains, the numbers that set how strongly it reacts, came from an automatic search over {daruma.cases} simulated cases. The {daruma.stayedUp} result is on those same cases, so nothing was held back. The real test is the robot itself.</dd></div>
         <div><dt>What kind of method it is</dt><dd>It isn’t machine learning. It’s classic feedback control: two PID loops, one inside the other, with fixed gains.</dd></div>
         <div><dt>What it outputs</dt><dd>One motor voltage, {daruma.loopHz} times a second. The results below come from the tilt that voltage leads to: whether the robot falls, and how long it takes to get back within 1° of upright.</dd></div>
       </dl>
@@ -172,7 +174,7 @@ const p = projects.find((x) => x.slug === 'daruma')!;
       <figure class="duo wide">
         <Picture src={cad} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="CAD model of the whole robot: two clear blue decks on black posts, the battery pack strapped on top, and two motors with large wheels underneath." />
         <Picture src={cadInside} formats={['avif', 'webp']} fallbackFormat="webp" widths={[520, 1040]} sizes="(max-width: 820px) 92vw, 40vw" alt="CAD model with the top deck removed: the ESP32-S3 on its breadboard, with a motor driver at each end." />
-        <figcaption class="small">The CAD model, whole and with the top deck off. It uses the same measurements as the plates, and I used it to check that everything fits before cutting. It still shows the first 5&nbsp;V converter.</figcaption>
+        <figcaption class="small">The CAD model, whole and with the top deck off. It uses the same measurements as the plates, and I used it to check that everything fits before cutting.</figcaption>
       </figure>
       <figure class="duo wide">
         <DarumaPlates name="top" />

@@ -6,69 +6,27 @@ import { Picture } from 'astro:assets';
 import pdfPage from '../assets/resume/resume-page.png';
 const pdf = '/resume/Abtin-Aryanpour-Resume.pdf';
 
-interface Task { title: string; href: string; repo: string; pr: string; points: string[] }
-interface Entry { title: string; href?: string; meta: string; when: string; points?: string[]; text?: string; tasks?: Task[] }
-const education: Entry[] = [{
-  title: 'University of Waterloo',
-  meta: 'BASc in Computer Engineering, Co-op',
-  when: 'September 2026 to April 2031',
-  text: 'Fall 2026 avg: 89%',
-}];
-const projectEntries: Entry[] = [
-  {
-    title: 'Andon: machine-sound anomaly detection', href: '/projects/andon/',
-    meta: 'Python, PyTorch, C, Pico 2', when: 'Oct. 2026 – Dec. 2026',
-    points: [
-      'Built a Raspberry Pi Pico 2 acoustic fault detector that cut a fan’s power through a MOSFET in 10/10 intake-obstruction and 10/10 blade-imbalance trials, including a fault held out of model selection.',
-      'Wrote the firmware in C: I2S capture with PIO and DMA, log-mel features and per-fan Gaussian mixture scoring in 1.684 ms per 32 ms frame, with a 1 s watchdog and fail-safe fan shutoff.',
-      'Trained a PyTorch CNN on healthy audio only, reaching 92.13% mean AUC on held-out DCASE 2020 data versus 79.70% for the reproduced autoencoder baseline.',
-      'Quantized the CNN to int8 (383.0 KB to 98.7 KB at 92.08% AUC), verified its C port bit for bit, and rewrote the convolution loop to cut Pico 2 compute from 29.16 to 10.82 ms per 32 ms frame.',
-    ],
-  },
-  {
-    title: 'Daruma: self-balancing robot (in progress)', href: '/projects/daruma/',
-    meta: 'C, ESP32-S3, FreeRTOS, Python', when: 'Nov. 2026 – Present',
-    points: [
-      'Building a two-wheeled balancing robot on two laser-cut decks; assembled, with sensors and both motors tested.',
-      'Wrote the C firmware: SPI IMU, 416 Hz cascaded PID, and a fault shutoff that turns off all motor outputs at once.',
-      'Tuned the controller in a Python simulation (recovers from 0.44 N·s pushes) and checked the C code against it.',
-    ],
-  },
-  {
-    title: 'Dose Coach: wrist-sensor exercise coach', href: '/projects/dose-coach/',
-    meta: 'C++, Arduino UNO R4, I2C, Accelerometer', when: 'November 2026',
-    points: [
-      'Built the hardware, firmware and tests for a 4-person team’s handheld rehab coach that logs every set.',
-      'Wrote C++ firmware that turns wrist accelerometer readings into elbow angle and judges each bicep curl by height and speed, sorting 80 of 80 test reps correctly across 2 people.',
-      'Replaced an LCD library that froze the board with custom I2C code, and added sensor health checks with tap fallback and screen auto-reconnect, passing 7 of 7 injected-failure tests.',
-    ],
-  },
+interface Item { title: string; href: string; line: string; when?: string; repo?: string; pr?: string }
+const education = { title: 'University of Waterloo', meta: 'BASc in Computer Engineering, Co-op', when: 'September 2026 to April 2031', text: 'Fall 2026 avg: 89%' };
+// Shorter than the PDF on purpose: one line each, and the project page has the rest.
+const projectEntries: Item[] = [
+  { title: 'Andon: machine-sound fault detector', href: '/projects/andon/', when: 'Oct. 2026 – Dec. 2026',
+    line: 'A Raspberry Pi Pico 2 that listens to a fan and cuts its power when it hears a fault: 10/10 intake-obstruction and 10/10 blade-imbalance trials.' },
+  { title: 'Daruma: self-balancing robot (in progress)', href: '/projects/daruma/', when: 'Nov. 2026 – Present',
+    line: 'A two-wheeled robot with C firmware I’m writing for an ESP32-S3. It’s assembled, with sensors and both motors tested, and it balances in simulation.' },
+  { title: 'Dose Coach: wrist-sensor exercise coach', href: '/projects/dose-coach/', when: 'November 2026',
+    line: 'I built the hardware and firmware for a 4-person team’s rehab coach. It sorted 80 of 80 test reps correctly.' },
 ];
-const experience: Entry[] = [
-  {
-    title: 'Autonomy Software Member', meta: 'Waterloo Aerial Robotics Group, Waterloo, ON', when: 'September 2026 to now',
-    tasks: [{
-    title: 'Groundside image stitcher', href: '/projects/image-stitcher/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/215', pr: 'Pull request #215 (merged)',
-    points: [
-      'Built a Python stitcher (PyTorch, OpenCV, XFeat, RANSAC) that merges out-of-order, GPS-tagged photos from 3 simulated drones into one georeferenced map. Sole developer, merged with 130 tests.',
-      'Designed a least-squares pose refinement that cut mean simulated misalignment from 13.6–69.8 cm to 4.0–8.3 cm.',
-      'Solved feature matching across 180° row turns, then used drone yaw to extract features once per photo, cutting simulated time per photo from 0.42–0.75 s to 0.13–0.19 s.',
-      'Implemented lens undistortion and blur, exposure and tilt checks that keep unusable photos out of the map.',
-    ],
-    }, {
-    title: 'Survey mission executive', href: '/projects/survey-executive/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/283', pr: 'Pull request #283 (in review)',
-    points: [
-      'Built a Python mission executive that runs a multi-drone mapping survey end to end: in-order dispatch per drone, photo-based coverage tracking, gap reshoot rounds and dropout recovery.',
-      'Verified it on the team’s simulated drone fleet over websockets: with one of 3 drones killed mid-survey or a whole route’s 24 photos rejected, every survey still ended 100% covered.',
-      'Derived an attitude-aware photo footprint (pinhole ray casting through roll, pitch and yaw) with a detail cut that stops a 60° tilted photo claiming 228.7× a level photo’s ground in simulation.',
-    ],
-    }, {
-    title: 'Swarm spacing (Lloyd’s algorithm)', href: '/projects/lloyd/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/247', pr: 'Pull request #247 (merged)',
-    points: [
-      'Built a swarm-spacing module (Lloyd’s algorithm, Voronoi cells, Shapely) that spreads drones evenly over concave, GPS-bounded fields, cutting spacing variation (CV) from 0.46 to 0.06 in simulation.',
-    ],
-    }],
-  },
+const experience = {
+  title: 'Autonomy Software Member', meta: 'Waterloo Aerial Robotics Group, Waterloo, ON', when: 'September 2026 to now',
+};
+const tasks: Item[] = [
+  { title: 'Groundside image stitcher', href: '/projects/image-stitcher/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/215', pr: 'Pull request #215 (merged)',
+    line: 'Merges photos from 3 simulated drones into one map, with photos lined up to within 4.0–8.3 cm on average in simulation. Sole developer.' },
+  { title: 'Survey mission executive', href: '/projects/survey-executive/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/283', pr: 'Pull request #283 (in review)',
+    line: 'Runs a multi-drone mapping survey end to end. In simulation it still covered 100% of the field after losing one of 3 drones.' },
+  { title: 'Swarm spacing (Lloyd’s algorithm)', href: '/projects/lloyd/', repo: 'https://github.com/UWARG/autonomy-monorepo/pull/247', pr: 'Pull request #247 (merged)',
+    line: 'Spreads drones evenly over a field, cutting spacing variation from 0.46 to 0.06 in simulation.' },
 ];
 const awards = [
   'Waterloo Math Contests: Euclid 2026 top 2% of nearly 20,000; Hypatia 2025 top 8%; CSMC 2025 top 11%',
@@ -78,7 +36,7 @@ const skills = [
   ['Languages', 'Python, C, C++, JavaScript, Java, SQL'],
   ['Embedded and DSP', 'FreeRTOS, ESP32, Cortex-M33, Pico SDK, SPI, I2C, I2S, PID, FFT, PWM, ADC, Arduino'],
   ['ML and vision', 'PyTorch, OpenCV, CNNs, int8 quantization, scikit-learn, RANSAC, Gaussian mixtures, NumPy'],
-  ['Hardware build', 'Soldering, laser-cut part design (DXF), breadboarding, caliper measurement, continuity testing'],
+  ['Hardware build', 'Soldering, laser-cut part design (DXF), breadboarding, multimeter debugging, continuity testing'],
   ['Tools and platforms', 'Git, GitHub Actions (CI), CMake, pytest, AWS EC2, Django, SQLite'],
 ];
 ---
@@ -108,13 +66,16 @@ const skills = [
       <div class="view" id="view-web" role="tabpanel" aria-labelledby="tab-web">
       <Win title="Education" labelledby="edu" inClass="cv-section">
         <h2 id="edu">Education</h2>
-        {education.map((e) => (
-          <div class="entry">
-            <div class="e-head"><h3>{e.title}</h3><p class="when">{e.when}</p></div>
-            <p class="meta">{e.meta}</p>
-            {e.text && <p>{e.text}</p>}
-          </div>
-        ))}
+        <div class="entry">
+          <div class="e-head"><h3>{education.title}</h3><p class="when">{education.when}</p></div>
+          <p class="meta">{education.meta}</p>
+          <p>{education.text}</p>
+        </div>
+      </Win>
+
+      <Win title="Awards" labelledby="awards" inClass="cv-section">
+        <h2 id="awards">Awards</h2>
+        <ul>{awards.map((a) => <li>{a}</li>)}</ul>
       </Win>
 
       <Win title="Technical skills" labelledby="skills" inClass="cv-section">
@@ -126,19 +87,16 @@ const skills = [
 
       <Win title="Experience" labelledby="exp" inClass="cv-section">
         <h2 id="exp">Experience</h2>
-        {experience.map((e) => (
-          <div class="entry">
-            <div class="e-head"><h3>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h3><p class="when">{e.when}</p></div>
-            <p class="meta">{e.meta}</p>
-            {e.points && <ul>{e.points.map((pt) => <li>{pt}</li>)}</ul>}
-            {e.tasks?.map((t) => (
-              <div class="task">
-                <div class="e-head"><h4><a href={t.href}>{t.title}</a></h4><a class="pr" href={t.repo}><Icon name="github" />{t.pr}</a></div>
-                <ul>{t.points.map((pt) => <li>{pt}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        ))}
+        <div class="entry">
+          <div class="e-head"><h3>{experience.title}</h3><p class="when">{experience.when}</p></div>
+          <p class="meta">{experience.meta}</p>
+          {tasks.map((t) => (
+            <div class="task">
+              <div class="e-head"><h4><a href={t.href}>{t.title}</a></h4><a class="pr" href={t.repo}><Icon name="github" />{t.pr}</a></div>
+              <p>{t.line}</p>
+            </div>
+          ))}
+        </div>
       </Win>
 
       <Win title="Projects" labelledby="projects" inClass="cv-section">
@@ -146,16 +104,11 @@ const skills = [
         {projectEntries.map((e) => (
           <div class="entry">
             <div class="e-head"><h3><a href={e.href}>{e.title}</a></h3><p class="when">{e.when}</p></div>
-            <p class="meta">{e.meta}</p>
-            <ul>{e.points!.map((pt) => <li>{pt}</li>)}</ul>
+            <p>{e.line}</p>
           </div>
         ))}
       </Win>
 
-      <Win title="Awards" labelledby="awards" inClass="cv-section">
-        <h2 id="awards">Awards</h2>
-        <ul>{awards.map((a) => <li>{a}</li>)}</ul>
-      </Win>
       </div>
 
       <div class="view view-pdf" id="view-pdf" role="tabpanel" aria-labelledby="tab-pdf">
@@ -227,6 +180,7 @@ const skills = [
   h3 { font-size: 18px; font-weight: 500; }
   .when { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .meta { color: var(--dim); font-size: 15px; }
+  .task p, .entry > p { max-width: 60ch; }
   .task { margin-top: var(--s4); padding-left: var(--s4); border-left: 1px solid var(--line); }
   h4 { font-size: 16px; font-weight: 500; }
   .pr { display: inline-flex; align-items: center; gap: var(--s2); color: var(--dim); font-size: 15px; }

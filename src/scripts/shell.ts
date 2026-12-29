@@ -18,18 +18,18 @@ const finishBoot = () => {
   if (bootDone || !bootEl) return; bootDone = true;
   try { sessionStorage.setItem('booted', '1'); } catch {}
   if (bootEl.hidden || getComputedStyle(bootEl).display === 'none') { bootEl.remove(); return; }
-  bootEl.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => bootEl.remove());
+  bootEl.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 320, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => bootEl.remove());
   document.documentElement.classList.add('booted');
 };
 const bootStart = performance.now();
 export const boot = {
   progress(k: number) { if (bar) bar.style.transform = `scaleX(${k})`; if (num) num.textContent = String(Math.round(k * 100)).padStart(3, '0'); },
-  ready() { boot.progress(1); setTimeout(finishBoot, Math.max(0, 900 - (performance.now() - bootStart))); },
+  ready() { boot.progress(1); setTimeout(finishBoot, Math.max(0, 300 - (performance.now() - bootStart))); },
 };
 addEventListener('keydown', finishBoot, { once: true });
 addEventListener('pointerdown', finishBoot, { once: true });
 if (!document.querySelector('[data-scene]')) document.fonts.ready.then(() => boot.ready());
-setTimeout(finishBoot, 4000); // never hold the page hostage
+setTimeout(finishBoot, 2500); // never hold the page hostage
 
 /* ---------- Ctrl K ---------- */
 const dlg = document.getElementById('cmdk') as HTMLDialogElement | null;
@@ -82,7 +82,9 @@ if (!stacked()) {
     e.preventDefault(); lenis.scrollTo(t, { duration: 1.4, offset: -72 }); history.replaceState(null, '', id);
   }));
   document.fonts.ready.then(() => {
-    document.querySelectorAll<HTMLElement>('[data-split="chars"]').forEach((h) => SplitText.create(h, { type: 'words,chars', mask: 'chars', onSplit: (s) => gsap.from(s.chars, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.025, delay: 0.15 }) }));
-    document.querySelectorAll<HTMLElement>('[data-split="words"]').forEach((h) => SplitText.create(h, { type: 'lines,words', mask: 'lines', onSplit: (s) => gsap.from(s.words, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: h, start: 'top 82%' } }) }));
+    // The mask boxes are only as tall as the tight line height, so they'd cut the tails off g, p and y.
+    const tails = (s: SplitText) => gsap.set(s.masks, { paddingBottom: '0.24em', marginBottom: '-0.24em' });
+    document.querySelectorAll<HTMLElement>('[data-split="chars"]').forEach((h) => SplitText.create(h, { type: 'words,chars', mask: 'chars', onSplit: (s) => { tails(s); return gsap.from(s.chars, { yPercent: 140, duration: 1.1, ease: 'expo.out', stagger: 0.025, delay: 0.15 }); } }));
+    document.querySelectorAll<HTMLElement>('[data-split="words"]').forEach((h) => SplitText.create(h, { type: 'lines,words', mask: 'lines', onSplit: (s) => { tails(s); return gsap.from(s.words, { yPercent: 135, duration: 0.9, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: h, start: 'top 82%' } }); } }));
   });
 }

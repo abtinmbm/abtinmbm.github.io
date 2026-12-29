@@ -1,0 +1,10 @@
+---
+// The main result and the code link, on the first screen of a project page.
+import Icon from './Icon.astro';
+interface Props { n: string; label: string; repo?: string; code: string }
+const { n, label, repo, code } = Astro.props;
+---
+<div class="hres">
+  <p><b>{n.replace(/^(\d+)\s*\/\s*(\d+)$/, '$1 of $2')}</b>{label}</p>
+  <a class="btn" href={repo}><Icon name="github" /> {code}</a>
+</div>

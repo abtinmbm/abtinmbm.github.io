@@ -37,7 +37,7 @@ const chapters: Record<string, { scene: string; line: string; facts: [string, st
     scene: 'daruma',
     line: 'A two-wheeled robot being built to balance itself and recover from a push. It balances in simulation; the real one is assembled and its first balance is next.',
     facts: [
-      [daruma.falls, 'Simulated test cases that ended in a fall, most with a wrong mass, motor, battery or sensor angle'],
+      [daruma.stayedUp, 'Simulated test cases where it stayed upright, most with a wrong mass, motor, battery or sensor angle'],
       [daruma.maxPush, 'Largest push it recovers from, simulated'],
     ],
     when: 'Since November 2026. C on an ESP32-S3, simulation in Python',
@@ -74,7 +74,7 @@ const chapters: Record<string, { scene: string; line: string; facts: [string, st
     line: 'A handheld coach for a rehab exercise class. A wrist sensor judges the height and speed of every bicep curl.',
     facts: [
       [dose.repsSorted, `Test reps sorted correctly, from ${dose.testers} people`],
-      [dose.failureTests, 'Injected failures handled with 0 resets'],
+      [dose.failureTests, 'Failures caused on purpose, handled as expected'],
     ],
     when: 'November 2026. A four-person course project; I wrote the firmware and built the board',
   },
@@ -91,7 +91,8 @@ const status = (p: Project) => statusText[p.status];
   <section class="hero" data-scene="commits" data-view="hero" aria-labelledby="hero-name">
     <canvas class="mini" aria-hidden="true"></canvas>
     <h1 id="hero-name" data-split="chars">Abtin Aryanpour</h1>
-    <p class="lede">I build real systems, from software down to firmware. First-year Computer Engineering at the University of Waterloo, looking for a co&#8209;op from May to August 2027.</p>
+    <div class="lede"><p>I build real systems, from software down to firmware. First-year Computer Engineering at the University of Waterloo, looking for a co&#8209;op from May to August 2027.</p><a class="btn" href="/resume/">Resume</a></div>
+    <a class="cue" href="#work">Scroll to see my projects<i aria-hidden="true"></i></a>
     <div class="cap"><p>My GitHub activity for the past year, one square per day: {cal.total.toLocaleString('en-CA')} contributions. The <b>brighter the red</b>, the more that day. <span class="hint">Drag sideways to see the depth.</span></p></div>
   </section>
 
@@ -105,7 +106,7 @@ const status = (p: Project) => statusText[p.status];
             <h2 id={`ch-${p.slug}`} data-split="words">{p.name}</h2>
             <p class="line">{c.line}</p>
             <dl>
-              {c.facts.map(([n, l]) => <><dt>{n.replace(/^(\d+)\s*\/\s*(\d+)$/, '$1 of $2')}</dt><dd>{l}</dd></>)}
+              {c.facts.map(([n, l]) => <><dt class="n">{n.replace(/^(\d+)\s*\/\s*(\d+)$/, '$1 of $2')}</dt><dd>{l}</dd></>)}
               <dt>{status(p)}</dt><dd>{c.when}</dd>
             </dl>
             <div class="acts">
@@ -136,7 +137,15 @@ const status = (p: Project) => statusText[p.status];
   .hero { height: 100vh; min-height: 640px; display: grid; grid-template-columns: repeat(12, 1fr); padding: 0 var(--pad) 28px; align-content: end; cursor: grab; }
   .hero h1 { grid-column: 1 / 8; font-size: clamp(46px, 6.4vw, 108px); line-height: .92; letter-spacing: -0.04em; }
   .hero .lede { grid-column: 1 / 6; margin-top: 22px; font-size: var(--t-lead); line-height: 1.42; color: var(--g5); max-width: 36ch; }
+  .hero .lede .btn { margin-top: 20px; }
   .hero .cap { grid-column: 9 / 13; align-self: end; font: 12px/1.5 var(--mono); color: var(--g4); }
+  .cue { grid-column: 6 / 9; justify-self: center; align-self: end; display: grid; justify-items: center; gap: 14px; font-weight: 500; font-size: 17px; text-align: center; text-decoration: none; color: var(--fg); }
+  .cue:hover { color: #fff; }
+  /* a line that keeps running down into an arrowhead */
+  .cue i { position: relative; width: 13px; height: 56px; overflow: hidden; }
+  .cue i::before { content: ""; position: absolute; left: 6px; top: 0; width: 1px; height: 100%; background: linear-gradient(var(--sig), var(--sig)) 0 0 / 1px 45% no-repeat var(--g3); animation: cue 1.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+  .cue i::after { content: ""; position: absolute; left: 2px; bottom: 2px; width: 8px; height: 8px; border: solid var(--fg); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+  @keyframes cue { from { background-position: 0 -80%; } to { background-position: 0 180%; } }
   .cap b { color: var(--sig); font-weight: 400; }
   .mail, .links a { display: inline-flex; align-items: center; gap: 0.45em; }
   .mail :global(.icon) { width: 0.8em; height: 0.8em; color: var(--sig); }
@@ -153,10 +162,13 @@ const status = (p: Project) => statusText[p.status];
   .ch dl { margin: 28px 0 0; display: grid; grid-template-columns: 104px 1fr; column-gap: 20px; border-top: 1px solid var(--line); }
   .ch dl > :global(*) { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .ch :global(dt) { font: 13px/1.5 var(--mono); color: var(--g4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ch :global(dt.n) { font: 500 17px/1.35 var(--sans); letter-spacing: -0.01em; color: var(--fg); }
   .ch :global(dd) { font-size: 15px; line-height: 1.45; color: var(--g5); }
   .go { font-weight: 500; display: inline-flex; gap: .5em; text-decoration: none; border-bottom: 1px solid var(--g3); padding-bottom: 2px; transition: border-color .15s; }
   .go:hover { border-color: var(--fg); }
   .live { position: absolute; right: var(--pad); bottom: 28px; font: 12px/1.5 var(--mono); color: var(--g4); text-align: right; font-variant-numeric: tabular-nums; }
+  /* the cue lands with the first chapter filling the screen (cancels the scroll offset and padding) */
+  :global(html:not(.is-stacked)) #work { scroll-margin-top: -152px; }
   .mini { display: none; }
 
   .contact { position: relative; z-index: 3; background: #000; margin-top: 30vh; padding: 18vh var(--pad) 12vh; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 20px; border-top: 1px solid var(--line); }
@@ -182,6 +194,8 @@ const status = (p: Project) => statusText[p.status];
     .hero h1, .hero .lede, .hero .cap { grid-column: 1; }
     .hero h1 { font-size: 15vw; margin-top: 8px; }
     .hero .cap { margin-top: 22px; }
+    .cue { grid-column: 1; justify-self: start; justify-items: start; margin-top: 24px; grid-auto-flow: column; align-items: center; }
+    .cue i { height: 32px; }
     .hint { display: none; }
     .ch { min-height: 0; grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 24px; border-top: 1px solid var(--line); margin-top: 40px; }
     .ch .txt { grid-column: 1; position: static; height: auto; padding: 0; }

@@ -174,4 +174,6 @@ const cmdk = [
     .top-bar .me { justify-self: start; }
     .top-bar [data-cmdk] { position: absolute; top: 12px; right: var(--pad); line-height: 24px; min-height: 24px; }
   }
+  /* no keyboard, no shortcut */
+  @media (hover: none) { .top-bar [data-cmdk] { display: none; } }
 </style>

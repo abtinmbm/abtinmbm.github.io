@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import SurveyReplay from '../../components/SurveyReplay.astro';
@@ -11,7 +12,7 @@ import '../../styles/project.css';
 const p = projects.find((x) => x.slug === 'survey-executive')!;
 ---
 <Base
-  title="Survey executive: running a multi-drone mapping survey | Abtin Aryanpour"
+  title="Survey Executive: running a multi-drone mapping survey | Abtin Aryanpour"
   description="A Python mission executive that runs a whole multi-drone mapping survey and makes sure the area is really covered, for the Waterloo Aerial Robotics Group. Tested in simulation and in review."
   current="projects"
   project="survey-executive"
@@ -19,9 +20,10 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
   <article class="proj">
     <header class="phead" data-scene="survey" data-view="head" id="top">
       <canvas class="mini" aria-hidden="true"></canvas>
-      <p class="pstat">{statusText[p.status]} · November 2026 · Waterloo Aerial Robotics Group</p>
-        <h1 data-split="chars">Survey executive</h1>
+      <p class="pstat">{statusText[p.status]} · Since November 2026 · Waterloo Aerial Robotics Group</p>
+        <h1 data-split="chars">Survey Executive</h1>
         <p class="lead">Runs a whole drone-swarm mapping survey, from a field boundary to a fully covered map, for the Waterloo Aerial Robotics Group.</p>
+        <HeadResult n={survey.scenarios} label="Simulated surveys that ended 100% covered, one with a drone shut off partway." repo={p.repo} code="Pull request #283" />
     </header>
 
     <section class="told" data-scene="survey" data-view="told" aria-label="The project in three steps">
@@ -40,7 +42,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
         <p class="key"><span class="key-n">{survey.scenarios}</span><span class="key-l">Simulated surveys that ended 100% covered, including one with a drone shut off partway and one with a whole route’s photos rejected.</span></p>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug="survey-executive" /></dd></div>
-          <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my third task there. I wrote the whole pull request: the design, the executive and its {survey.tests} tests.</dd></div>
+          <div><dt>Role</dt><dd>Built for the autonomy software team since November 2026, as my third task there. I wrote the whole pull request: the design, the executive and its {survey.tests} tests.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #283</a></dd></div>
         </dl>
         <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Break the survey</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">What’s next</a></nav>
@@ -117,13 +119,13 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <p>A drone tilted 60° technically sees {survey.tiltRatio} the ground of a level one, mostly as smear up to {survey.tiltFarEdge.replace(' ', ' ')} away. The executive only counts ground seen at up to 1.5 times the target detail. For a simple camera over flat ground, that limit is one straight line across the photo, so the cut is exact and cheap.</p>
       <div class="fig wide fig-tight">
         <SurveyTilt captionId="tilt-cap">
-          <figcaption id="tilt-cap" class="small">Simulated, from the executive’s footprint code, at the planned height of {survey.altitude.replace(' ', ' ')}. The drone is tilted nose up, looking north. The shading is how much ground each pixel covers. The orange line is where detail passes {survey.limitGsd.replace(' ', ' ')} per pixel: only the part nearer the drone counts.</figcaption>
+          <figcaption id="tilt-cap" class="small">Simulated, from the executive’s footprint code, at the planned height of {survey.altitude.replace(' ', ' ')}. The drone is tilted nose up, looking north. The shading is how much ground each pixel covers. The white line is where detail passes {survey.limitGsd.replace(' ', ' ')} per pixel: only the part nearer the drone counts.</figcaption>
         </SurveyTilt>
       </div>
       <h3>“Sent” isn’t “accepted”</h3>
       <p>The send call only says the message went out. A busy drone can turn it down, so the executive trusts what each drone reports back, and resends if a point never shows up.</p>
-      <h3>Checking the checkers</h3>
-      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. Two teammates then left 16 comments over two rounds of team review. I fixed and answered all of them.</p>
+      <h3>Two rounds of team review</h3>
+      <p>Two teammates left 16 comments over two rounds of review. I fixed and answered all of them.</p>
       </div>
     </section>
 
