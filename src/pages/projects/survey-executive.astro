@@ -43,7 +43,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
           <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my third task there. I wrote the whole pull request: the design, the executive and its {survey.tests} tests.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #283</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Break the survey</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Break the survey</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">What’s next</a></nav>
       </div>
     </section>
 
@@ -123,15 +123,16 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <h3>“Sent” isn’t “accepted”</h3>
       <p>The send call only says the message went out. A busy drone can turn it down, so the executive trusts what each drone reports back, and resends if a point never shows up.</p>
       <h3>Checking the checkers</h3>
-      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. The wrong claims were turned down with reasons. Two teammates then left 16 comments over two rounds of team review. I fixed and answered all of them, and the re-review is still to come.</p>
+      <p>After my own review, two independent reviews read the code, and I checked every claim myself before acting. {survey.reviewBugs} real bugs were fixed, each with a test that failed first. Two teammates then left 16 comments over two rounds of team review. I fixed and answered all of them.</p>
       </div>
     </section>
 
-    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
-      <div class="tb"><span class="t">// 05 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="What’s next" data-reveal>
+      <div class="tb"><span class="t">// 05 · what’s next</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize What’s next"><i></i></button></div>
       <div class="in col">
-      <h2 id="short-h">Where it still falls short</h2>
-      <p>Every result is from simulation: synthetic photos, a stand-in stitcher, and a stand-in for the team’s drone manager, which isn’t finished yet. It assumes flat ground. Abort only stops new commands, because the drones have no hold command yet. The pull request is in review and hasn’t merged.</p>
+      <h2 id="short-h">From simulation to the team’s drones</h2>
+      <p>The pull request is in review. Every result so far is simulated, on flat ground, with synthetic photos and stand-ins for the stitcher and the team’s drone manager, which is still being built.</p>
+      <p>Next is connecting it to the real drone manager, and adding a mid-flight stop once the drones support a hold command. For now, abort only stops new commands.</p>
       </div>
     </section>
 

@@ -42,7 +42,7 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
           <div><dt>Role</dt><dd>Built for the autonomy software team in November 2026, as my second task there. I wrote the whole pull request: the module and its {lloyd.tests} tests.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #247</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Try it</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#try">Try it</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">What’s next</a></nav>
       </div>
     </section>
 
@@ -119,11 +119,11 @@ const p = projects.find((x) => x.slug === 'lloyd')!;
       </div>
     </section>
 
-    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
-      <div class="tb"><span class="t">// 05 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="What’s next" data-reveal>
+      <div class="tb"><span class="t">// 05 · what’s next</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize What’s next"><i></i></button></div>
       <div class="in col">
-      <h2 id="short-h">Where it still falls short</h2>
-      <p>It evens out spacing, not area: cells can still differ in size, the largest up to {lloyd.areaRatio} the smallest. Every result is from simulation, and it hasn’t flown.</p>
+      <h2 id="short-h">From simulation to flight</h2>
+      <p>It’s merged into the team’s code. Every result is simulated, and it hasn’t flown yet. It evens out the spacing between drones, not the size of their areas: the largest cell can be up to about 1.8× the smallest.</p>
       </div>
     </section>
 

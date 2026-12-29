@@ -35,12 +35,12 @@ const chapters: Record<string, { scene: string; line: string; facts: [string, st
   },
   daruma: {
     scene: 'daruma',
-    line: 'A two-wheeled robot being built to balance itself and recover from a push. So far it balances in simulation; the real one is being assembled.',
+    line: 'A two-wheeled robot being built to balance itself and recover from a push. It balances in simulation; the real one is assembled and its first balance is next.',
     facts: [
       [daruma.falls, 'Simulated test cases that ended in a fall, most with a wrong mass, motor, battery or sensor angle'],
       [daruma.maxPush, 'Largest push it recovers from, simulated'],
     ],
-    when: 'Since November 2026. C on an ESP32-S3, simulation in Python. It hasn’t balanced for real yet',
+    when: 'Since November 2026. C on an ESP32-S3, simulation in Python',
   },
   'survey-executive': {
     scene: 'survey',

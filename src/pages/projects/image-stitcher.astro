@@ -63,13 +63,13 @@ const first = 0;
 
     <section class="summary calm" aria-label="Summary">
       <div class="top-in">
-        <p class="key"><span class="key-n">{stitcher.missions}</span><span class="key-l">simulated missions built one connected map, with photos lined up to <b>{stitcher.alignment}</b> on average. Tested in simulation only.</span></p>
+        <p class="key"><span class="key-n">{stitcher.missions}</span><span class="key-l">simulated missions built one connected map, with photos lined up to <b>{stitcher.alignment}</b> on average.</span></p>
         <dl class="facts">
           <div><dt>Status</dt><dd><StatusBadge slug="image-stitcher" /> November 18, 2026, after four rounds of review.</dd></div>
           <div><dt>Role</dt><dd>Autonomy software, Waterloo Aerial Robotics Group.</dd></div>
           <div><dt>Code</dt><dd><a class="code-link" href={p.repo}><Icon name="github" /> Pull request #215</a></dd></div>
         </dl>
-        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">Limits</a></nav>
+        <nav class="toc" aria-label="On this page"><span>On this page</span><a href="#how">How it works</a><a href="#data">The data</a><a href="#results">Results</a><a href="#hard">What was hard</a><a href="#limits">What’s next</a></nav>
       </div>
     </section>
 
@@ -170,10 +170,10 @@ const first = 0;
           rows={[{ label: 'Before yaw', from: 0.42, to: 0.75, text: stitcher.speedBefore }, { label: 'Now', from: stitcher.speedFrom, to: stitcher.speedTo, text: stitcher.speed, strong: true }]} />
       </div>
 
-      <h3>A compass can’t be trusted to place photos</h3>
+      <h3>Placing photos without trusting the compass</h3>
       <p>Yaw, the compass heading, has two jobs. It lines photos up for matching, and it orients clusters too small to fit to GPS. Final positions still come from the matches and GPS.</p>
-      <p>A reviewer caught a worse problem. GPS noise alone could pass the old spread check and blow up the map’s scale. Now the images have to show the photos are apart too.</p>
-      <p>A later version of a safety check depended on yaw, and a 180° yaw offset split one simulated map. It now compares distances, which needs no rotation. With constant yaw offsets of 0, 90 and 180°, {stitcher.yawOffsetRuns} simulated runs formed one map.</p>
+      <p>A reviewer caught a subtler problem. GPS noise alone could pass the old spread check and blow up the map’s scale. Now the images have to show the photos are apart too.</p>
+      <p>A safety check that once depended on yaw now compares distances, which needs no rotation. With constant yaw offsets of 0, 90 and 180°, {stitcher.yawOffsetRuns} simulated runs formed one map.</p>
       <figure class="sep">
         <div class="sep-row">
           <div>
@@ -196,19 +196,19 @@ const first = 0;
         <figcaption class="small">A diagram, not data. Squares are photos as the images place them, dots are their GPS readings, and the dashed outline is the map after fitting it to those dots.</figcaption>
       </figure>
 
-      <h3>Refinement made the map worse</h3>
-      <p>The first version made errors worse, not better, because a huge penalty weight on the pinned photo (the one held still so the map can’t drift) made the solver unstable. Taking that photo out of the values the solver adjusts fixed it.</p>
+      <h3>Making the refinement stable</h3>
+      <p>In the first version, a huge penalty weight on the pinned photo (the one held still so the map can’t drift) made the solver unstable and added error. Taking that photo out of the values the solver adjusts fixed it.</p>
       <div class="fig">
         <Bars min={0} max={75} ticks={[0, 25, 50, 75]} unit="cm" caption="After the fix: average misalignment of photos relative to each other, across simulated missions."
           rows={[{ label: 'Without it', from: 13.6, to: 69.8, text: stitcher.refineBefore }, { label: 'With it', from: 4.0, to: 8.3, text: stitcher.refineAfter, strong: true }]} />
       </div>
-      <p>In the fourth round, the reviewer asked me to keep matches that conflict with a photo’s other matches out of refinement. I measured first. Cutting every matched point that sat a few pixels off made alignment worse, {stitcher.strictCutAlignment} on average against {stitcher.refineAfter}, because before refinement removes drift, correct matches can sit up to about 30 pixels off. So only clear conflicts are dropped: wrong matches over repeating ground, hundreds of pixels off. Both figures are from the simulated missions.</p>
+      <p>In review I was asked to drop matches that conflict with a photo’s other matches. I measured first: cutting every point a few pixels off made simulated alignment worse, {stitcher.strictCutAlignment} on average against {stitcher.refineAfter}. So only clear conflicts, hundreds of pixels off, are dropped.</p>
 
-      <h3>Good matches split the map</h3>
+      <h3>Keeping the map in one piece</h3>
       <p>The stitcher builds clusters, groups of photos that line up with each other, and merges two when a new photo bridges them. Small clusters with noisy GPS rejected good matches. Now a cluster’s GPS check only counts once the cluster spans four times the GPS error, and a simulated repeating-ground test checks that wrong matches stay blocked.</p>
 
-      <h3>The blur check rejected good photos</h3>
-      <p>Sharp and blurred scores overlapped, so no limit could work. The new score compares a photo with itself at half resolution, in each direction. My own review before pushing showed sensor noise could fool it, so a 3×3 median filter runs first. Even mild noise can still let a motion-blurred photo through in simulation, and the limits are tuned on synthetic photos.</p>
+      <h3>A blur check that keeps good photos</h3>
+      <p>Sharp and blurred scores overlapped, so no limit could work. The new score compares a photo with itself at half resolution, in each direction. My own review before pushing showed sensor noise could fool it, so a 3×3 median filter runs first.</p>
       <figure class="blurs">
         <div class="blur-row">
           {blurs.map((b) => (
@@ -224,12 +224,12 @@ const first = 0;
       </div>
     </section>
 
-    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="Limits" data-reveal>
-      <div class="tb"><span class="t">// 06 · limits</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize Limits"><i></i></button></div>
+    <section id="limits" class="part tile" aria-labelledby="short-h" data-win="What’s next" data-reveal>
+      <div class="tb"><span class="t">// 06 · what’s next</span><button type="button" class="wbtn" data-min aria-expanded="true" aria-label="Minimize What’s next"><i></i></button></div>
       <div class="in col">
-      <h2 id="short-h">Where it still falls short</h2>
-      <p>Every result is from simulation. There are no real flight photos yet: the drone’s camera software doesn’t log roll, pitch or yaw yet, so its photos are rejected for now, and the lens calibration still has to be checked against the camera actually flown.</p>
-      <p>Neither the yaw convention nor the camera mounting has been confirmed against real drone output. The accuracy figures come from simulated east-west flights. It assumes flat ground and a camera pointing straight down, the blur limits are tuned on synthetic photos, and it isn’t connected to live drone comms.</p>
+      <h2 id="short-h">From simulation to real flights</h2>
+      <p>Every result so far is simulated: flat ground, a camera pointing straight down, east-west flights, and blur limits tuned on synthetic photos.</p>
+      <p>Next come real flight photos. That needs the drone’s camera software to log roll, pitch and yaw, a check of the yaw convention, mounting and lens calibration on the real camera, and a link to the live drone comms.</p>
       </div>
     </section>
 
