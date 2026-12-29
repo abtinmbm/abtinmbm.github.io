@@ -157,3 +157,6 @@ export const statusText: Record<Status, string> = {
   merged: 'Merged',
   'in progress': 'In progress',
 };
+
+/** Which point cloud belongs to each project (data-scene and data-thumb). */
+export const sceneOf: Record<string, string> = { andon: 'andon', daruma: 'daruma', 'survey-executive': 'survey', 'image-stitcher': 'stitcher', lloyd: 'lloyd', 'dose-coach': 'dose' };

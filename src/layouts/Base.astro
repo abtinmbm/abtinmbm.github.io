@@ -97,6 +97,13 @@ const cmdk = [
   <div id="boot" aria-hidden="true"><div><p><span>Abtin Aryanpour</span><span data-num>000</span></p><i data-bar></i></div></div>
   <div class="cols" aria-hidden="true">{Array.from({ length: 12 }, () => <span></span>)}</div>
   <canvas id="field" aria-hidden="true" hidden></canvas>
+  <script is:inline>
+    // A cloud clicked on the last page grew to fill the screen; its last frame holds here until this page draws its own.
+    try {
+      const f = sessionStorage.getItem('cloud-frame'); sessionStorage.removeItem('cloud-frame');
+      if (f && f.startsWith(location.pathname + ' ')) { const c = document.getElementById('field'); c.style.background = `url(${f.slice(f.indexOf(' ') + 1)}) 0 0 / 100% 100%`; c.hidden = false; }
+    } catch (e) {}
+  </script>
 
   <a class="skip" href="#main">Skip to content</a>
   <header class="top-bar">

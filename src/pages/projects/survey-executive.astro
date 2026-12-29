@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import SurveyReplay from '../../components/SurveyReplay.astro';
 import SurveyTilt from '../../components/SurveyTilt.astro';
@@ -143,7 +144,7 @@ const p = projects.find((x) => x.slug === 'survey-executive')!;
       <div class="in">
       <p class="built">Built with Python, shapely for the polygon maths, the team’s route planner, and pytest. The end-to-end tests run the team’s simulated drones over websockets.</p>
       <a href={p.repo}><Icon name="github" /> The executive’s code on GitHub (pull request #283)</a>
-      <a href="/projects/image-stitcher/">Next project: Image Stitcher</a>
+      <NextProject slug="image-stitcher" />
       </div>
     </nav>
   </article>

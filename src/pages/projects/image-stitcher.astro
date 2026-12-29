@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import HeadResult from '../../components/HeadResult.astro';
 import Icon from '../../components/Icon.astro';
+import NextProject from '../../components/NextProject.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import MatchPair from '../../components/MatchPair.astro';
 import ArrivalMap from '../../components/ArrivalMap.astro';
@@ -240,7 +241,7 @@ const first = 0;
       <div class="in">
       <p class="built">Built with Python, PyTorch, OpenCV, NumPy and pytest.</p>
       <a href={p.repo}><Icon name="github" /> The stitcher’s code on GitHub (pull request #215)</a>
-      <a href="/projects/lloyd/">Next project: Lloyd’s algorithm</a>
+      <NextProject slug="lloyd" />
       </div>
     </nav>
   </article>

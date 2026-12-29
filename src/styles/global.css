@@ -102,8 +102,17 @@ button { font: inherit; color: inherit; }
 /* Hear it: plays the real fan recording under the Andon cloud */
 .hear { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 11px 7px 9px; background: transparent; color: var(--fg); border: 1px solid var(--line2); font: 12px/1 var(--mono); cursor: pointer; transition: border-color .15s, color .15s; }
 .hear::before { content: ''; width: 0; height: 0; border-left: 7px solid var(--sig); border-block: 4.5px solid transparent; }
+.hear[hidden] { display: none; }
 .hear:hover { border-color: var(--sig); }
 .hear[aria-pressed="true"] { border-color: var(--sig); color: var(--sig); }
 .hear[aria-pressed="true"]::before { width: 7px; height: 7px; border: 0; background: var(--sig); animation: hear-pulse 1s ease-in-out infinite alternate; }
 @keyframes hear-pulse { to { opacity: .35; } }
+.cloud-grow { position: fixed; inset: 0; z-index: 15; width: 100vw; height: 100vh; pointer-events: none; }
+.lamps { display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; font: 12px/1 var(--mono); color: var(--g5); vertical-align: middle; }
+.lamps[hidden] { display: none; }
+.lamps i { width: 11px; height: 11px; border-radius: 50%; background: var(--lamp-off); transition: background-color .12s; }
+.lamps[data-light="green"] i:nth-child(1) { background: var(--G); }
+.lamps[data-light="yellow"] i:nth-child(2) { background: var(--Y); }
+.lamps[data-light="red"] i:nth-child(3) { background: var(--R); }
+.lamps span { margin-left: 5px; min-width: 16ch; text-align: left; }
 .live.hot { color: var(--sig) !important; }
