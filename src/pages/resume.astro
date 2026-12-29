@@ -73,11 +73,6 @@ const skills = [
         </div>
       </Win>
 
-      <Win title="Awards" labelledby="awards" inClass="cv-section">
-        <h2 id="awards">Awards</h2>
-        <ul>{awards.map((a) => <li>{a}</li>)}</ul>
-      </Win>
-
       <Win title="Technical skills" labelledby="skills" inClass="cv-section">
         <h2 id="skills">Technical skills</h2>
         <dl class="skills">
@@ -107,6 +102,11 @@ const skills = [
             <p>{e.line}</p>
           </div>
         ))}
+      </Win>
+
+      <Win title="Awards" labelledby="awards" inClass="cv-section">
+        <h2 id="awards">Awards</h2>
+        <ul>{awards.map((a) => <li>{a}</li>)}</ul>
       </Win>
 
       </div>

@@ -372,3 +372,31 @@ test('the Lloyd playground adds drones and the survey playground reacts to a los
   await expect(page.locator('[data-survey-play] [data-out]')).toContainText('2 of 3 drones flying');
   await expect(page.locator('[data-survey-play] [data-say]')).toContainText('drone-02 shut off');
 });
+
+test('the Work page clouds replay on hover and rest on the finished frame', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects/');
+  const row = page.locator('#lloyd'), cloud = row.locator('canvas');
+  await row.scrollIntoViewIfNeeded();
+  await expect(cloud).toHaveAttribute('data-ready', '');
+  const shot = () => cloud.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const rest = await shot();
+  await row.hover();
+  await expect.poll(shot).not.toBe(rest);
+  await page.mouse.move(2, 2);
+  await expect.poll(shot).toBe(rest);
+});
+
+test('a home chapter keeps its readout on screen from start to end', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  for (const at of [0, 0.25, 0.5]) {
+    const box = await page.evaluate((k) => {
+      const ch = document.querySelector<HTMLElement>('.ch')!;
+      window.scrollTo(0, ch.offsetTop + innerHeight * k);
+      return ch.querySelector('.live')!.getBoundingClientRect().toJSON();
+    }, at);
+    expect(box.top).toBeGreaterThan(0);
+    expect(box.bottom).toBeLessThanOrEqual(900);
+  }
+});
