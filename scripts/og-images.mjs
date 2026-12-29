@@ -71,21 +71,19 @@ const cardStyles = `
     object-fit: contain;
   }
   .share-photo { object-fit: cover; }
-  .share-work-list {
+  .share-strip {
     position: absolute;
-    right: 56px;
-    top: 108px;
-    width: 495px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: 500 30px/1.1 var(--sans);
-    letter-spacing: -0.025em;
+    inset: 108px 56px 225px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 40px;
   }
-  .share-work-list li {
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line);
-  }
+  .share-strip img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: brightness(1.5); }
+  .share-home .share-strip { grid-template-columns: 1.7fr 1fr 1fr; }
+  .share-projects .share-strip { inset: 112px 56px 56px 440px; gap: 34px 36px; }
+  .share-projects .share-copy { width: 340px; border-top: 0; }
+  .share-about .share-strip { grid-template-columns: 1fr; }
+  .share-side { position: absolute; z-index: 1; right: 56px; top: 96px; width: 400px; height: 478px; object-fit: cover; object-position: top; }
   .share-code {
     position: absolute;
     right: 56px;
@@ -96,6 +94,11 @@ const cardStyles = `
   }
   .share-about .share-copy h1, .share-resume .share-copy h1 { font-size: 158px; }
 `;
+
+// Home and Work show several projects' clouds, taken from their own pages.
+const strips = { home: ['andon', 'daruma', 'survey-executive'], projects: ['andon', 'daruma', 'survey-executive', 'image-stitcher', 'lloyd', 'dose-coach'], about: ['home'] };
+const clouds = {};
+const rank = (name) => (name === 'about' ? 2 : name in strips ? 1 : 0); // About uses Home's chart
 
 async function prepareCard(page, name, caption) {
   if (await page.locator('[data-scene] canvas.mini').count()) {
@@ -110,10 +113,11 @@ async function prepareCard(page, name, caption) {
   }
   await page.addStyleTag({ content: cardStyles });
 
-  await page.evaluate(async ({ name, caption }) => {
+  return page.evaluate(async ({ name, caption, strip }) => {
     const siteName = document.querySelector('.top-bar .me').textContent.trim();
     const pageTitle = document.querySelector('main h1').textContent.trim();
     const cloud = document.querySelector('[data-scene] canvas.mini');
+    let shot = null;
 
     const card = document.createElement('article');
     card.className = `share-card share-${name}`;
@@ -128,25 +132,30 @@ async function prepareCard(page, name, caption) {
       // Crop the transparent canvas so each cloud fills the space allotted to it.
       const { width, height } = cloud;
       const data = cloud.getContext('2d').getImageData(0, 0, width, height).data;
-      let left = width, top = height, right = 0, bottom = 0;
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          if (data[(y * width + x) * 4 + 3] === 0) continue;
-          left = Math.min(left, x);
-          top = Math.min(top, y);
-          right = Math.max(right, x);
-          bottom = Math.max(bottom, y);
+      const crop = (keep) => {
+        let left = width, top = height, right = 0, bottom = 0;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            if (!keep((y * width + x) * 4)) continue;
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            right = Math.max(right, x);
+            bottom = Math.max(bottom, y);
+          }
         }
-      }
-      const cropped = document.createElement('canvas');
-      cropped.width = right - left + 1;
-      cropped.height = bottom - top + 1;
-      cropped.getContext('2d').drawImage(cloud, left, top, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
+        const out = document.createElement('canvas');
+        out.width = right - left + 1;
+        out.height = bottom - top + 1;
+        out.getContext('2d').drawImage(cloud, left, top, out.width, out.height, 0, 0, out.width, out.height);
+        return out.toDataURL();
+      };
+      // On the cards that show several clouds, Daruma is cropped to the robot, without its faint floor.
+      shot = name === 'daruma' ? crop((k) => data[k + 3] > 128 && Math.max(data[k], data[k + 1], data[k + 2]) > 110) : crop((k) => data[k + 3] > 0);
       const visual = new Image();
       visual.className = 'share-visual';
-      visual.src = cropped.toDataURL();
+      visual.src = crop((k) => data[k + 3] > 0);
       await visual.decode();
-      card.append(visual);
+      if (!strip) card.append(visual);
     }
 
     if (name === 'photography') {
@@ -158,15 +167,25 @@ async function prepareCard(page, name, caption) {
       card.append(visual);
     }
 
-    if (name === 'projects') {
-      const list = document.createElement('ul');
-      list.className = 'share-work-list';
-      for (const project of document.querySelectorAll('.index .nm')) {
-        const row = document.createElement('li');
-        row.textContent = project.textContent.trim();
-        list.append(row);
+    if (strip) {
+      const row = document.createElement('div');
+      row.className = 'share-strip';
+      for (const src of strip) {
+        const visual = new Image();
+        visual.src = src;
+        await visual.decode();
+        row.append(visual);
       }
-      card.append(list);
+      card.append(row);
+    }
+
+    if (name === 'resume') {
+      const photo = document.querySelector('#view-pdf img');
+      const visual = new Image();
+      visual.className = 'share-side';
+      visual.src = photo.currentSrc || photo.src;
+      await visual.decode();
+      card.append(visual);
     }
 
     if (name === 'not-found') {
@@ -186,7 +205,8 @@ async function prepareCard(page, name, caption) {
     card.append(copy);
     document.body.replaceChildren(card);
     await document.fonts.ready;
-  }, { name, caption });
+    return shot;
+  }, { name, caption, strip: strips[name]?.map((key) => clouds[key]) });
 }
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -197,13 +217,17 @@ try {
     colorScheme: 'dark',
   });
 
-  for (const [name, [path, caption]] of Object.entries(pages)) {
-    if (only.length && !only.includes(name)) continue;
+  // Project pages first: Home and Work reuse their clouds.
+  const order = Object.entries(pages).sort(([a], [b]) => rank(a) - rank(b));
+  for (const [name, [path, caption]] of order) {
+    const needed = Object.entries(strips).some(([card, keys]) => (!only.length || only.includes(card)) && keys.includes(name));
+    if (only.length && !only.includes(name) && !needed) continue;
     const response = await page.goto(new URL(path, base).href);
     if (!response?.ok() && !(name === 'not-found' && response?.status() === 404)) {
       throw new Error(`Sharing image: could not load ${path}`);
     }
-    await prepareCard(page, name, caption);
+    clouds[name] = await prepareCard(page, name, caption);
+    if (only.length && !only.includes(name)) continue;
     await page.locator('.share-card').screenshot({ path: `public/og/${name}.jpg`, quality: 92 });
     console.log(name);
   }
